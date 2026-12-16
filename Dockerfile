@@ -21,7 +21,7 @@ RUN sed -i 's/Listen 80/Listen 3000/' /etc/apache2/ports.conf \
 WORKDIR /var/www/html
 
 # Install PHP dependencies
-COPY composer.json composer.lock ./
+COPY composer.json ./
 RUN composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
 
 # Copy project files
