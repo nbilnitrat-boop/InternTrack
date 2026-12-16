@@ -1,13 +1,14 @@
 <?php
 
 declare(strict_types=1);
+
+use Kreait\Firebase\Factory;
+
 // Load configuration
 $config = require __DIR__ . '/config.php';
 
 // Load Composer autoloader
 require_once dirname(__DIR__) . '/vendor/autoload.php';
-
-use Kreait\Firebase\Factory;
 
 /**
  * Send JSON response and stop execution.
@@ -17,11 +18,8 @@ function jsonResponse(
     int $statusCode = 200
 ): never {
     http_response_code($statusCode);
-
     header('Content-Type: application/json; charset=utf-8');
-
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
-
     exit;
 }
 
@@ -41,8 +39,9 @@ function getDatabase(): PDO
     $db = $config['database'];
 
     $dsn = sprintf(
-        'mysql:host=%s;dbname=%s;charset=%s',
+        'mysql:host=%s;port=%s;dbname=%s;charset=%s',
         $db['host'],
+        $db['port'] ?? 3306,
         $db['name'],
         $db['charset']
     );
@@ -110,6 +109,8 @@ function verifyFirebaseToken(): array
 
         return $verifiedToken->claims()->all();
     } catch (Throwable $e) {
+        error_log('Firebase token verification failed: ' . $e->getMessage());
+
         jsonResponse([
             'success' => false,
             'message' => 'Invalid or expired Firebase token.',
