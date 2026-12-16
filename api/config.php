@@ -19,8 +19,9 @@ return [
     ],
 
     'firebase' => [
-        'project_id' => 'interntrack-3e8f7',
-        'service_account' => 'C:/xampp/secure/intertrack/firebase-service-account.json',
-    ],
-];
-
+    'project_id' => 'interntrack-3e8f7',
+    'service_account' => json_decode(
+        base64_decode(getenv('FIREBASE_SERVICE_ACCOUNT_BASE64')),
+        true
+    ),
+],
