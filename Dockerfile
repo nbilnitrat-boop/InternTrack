@@ -1,4 +1,3 @@
-
 FROM php:8.2-apache
 
 # Install PHP extensions and system dependencies
@@ -22,7 +21,7 @@ RUN sed -i 's/Listen 80/Listen 3000/' /etc/apache2/ports.conf \
 WORKDIR /var/www/html
 
 # Install PHP dependencies
-COPY composer.json ./
+COPY composer.json composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
 
 # Copy project files
