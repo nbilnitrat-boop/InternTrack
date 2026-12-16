@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f0">
+
+    <title>InternTrack — Find your next opportunity</title>
+    <meta name="description" content="Discover internships, manage applications, and track your career journey with InternTrack.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+<div id="app">
+
+    <!-- NAVIGATION -->
+    <header class="site-header">
+        <a class="brand" href="#home" aria-label="InternTrack home">
+            <span class="brand-mark">i</span>
+            <span>InternTrack<span class="brand-period">.</span></span>
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle"
+            aria-label="Toggle navigation" aria-expanded="false">
+            <span></span><span></span>
+        </button>
+
+    <nav id="mainNav" class="main-nav">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#opportunities" data-nav="opportunities">Opportunities</a>
+    <a href="#about" data-nav="about">About</a>
+    <a href="#student" data-nav="student" class="hidden">Student Dashboard</a>
+    <a href="#my-applications" data-nav="my-applications" class="hidden">My Applications</a>
+    <a href="#profile" data-nav="profile" class="hidden">Profile</a>
+    <a href="#company-register" data-nav="company-register" class="hidden">Register as Company</a>
+    <a href="#admin" data-nav="admin" class="hidden">Admin Dashboard</a>
+    <a href="#company" data-nav="company" class="hidden">Company Dashboard</a>
+    <a href="#register" data-nav="register">Create one</a>
+    <a href="#login" data-nav="login">Sign in</a>
+    <a href="#register" class="nav-cta" data-nav="register" id="registerNav">
+        Get started <span>↗</span>
+    </a>
+    <button class="text-button hidden" id="logoutBtn">Log out</button>
+</nav>
+
+    </header>
+
+    <main>
+
+        <!-- HOME PAGE -->
+        <section class="page active" id="page-home">
+
+            <!-- HERO -->
+            <div class="hero container">
+
+                <div class="hero-copy">
+                    <span class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        YOUR CAREER JOURNEY STARTS HERE
+                    </span>
+
+                    <h1>
+                        Your next chapter
+                        starts with the
+                        <em>right opportunity</em>
+                    </h1>
+
+                    <p class="lead">
+                        Discover internships, organize your applications,
+                        and follow every step of your journey — all in one place
+                    </p>
+
+                    <div class="hero-actions">
+                        <a class="btn btn-dark" href="#opportunities">
+                            Explore opportunities <span>↗</span>
+                        </a>
+                        <a class="btn btn-light" href="#about">
+                            Discover InternTrack
+                        </a>
+                    </div>
+
+                    <div class="hero-proof">
+                        <div class="avatar-stack">
+                            <span>A</span><span>M</span><span>G</span><span>+</span>
+                        </div>
+                        <span>A simpler way to move your career forward</span>
+                    </div>
+
+                    <div class="hero-decoration" aria-hidden="true">
+                        <span>01</span>
+                        <span>DISCOVER · APPLY · GROW</span>
+                    </div>
+                </div>
+
+                <!-- VISUAL DASHBOARD PREVIEW -->
+                <div class="hero-visual">
+                    <div class="visual-orbit orbit-one"></div>
+                    <div class="visual-orbit orbit-two"></div>
+                    <div class="visual-glow"></div>
+
+                    <div class="dashboard-card">
+                        <div class="dash-top">
+                            <div>
+                                <small>YOUR OVERVIEW</small>
+                                <h3>Application activity</h3>
+                            </div>
+                            <span class="live-pill">
+                                <span></span> Demo preview
+                            </span>
+                        </div>
+
+                        <div class="mini-stats">
+                            <div>
+                                <small>Applications</small>
+                                <strong>08</strong>
+                                <span>Across opportunities</span>
+                            </div>
+                            <div>
+                                <small>In review</small>
+                                <strong>03</strong>
+                                <span>Waiting for updates</span>
+                            </div>
+                        </div>
+
+                        <div class="chart-area">
+                            <div class="chart-label">
+                                <span>Application progress</span>
+                                <b>This month</b>
+                            </div>
+
+                            <div class="bars">
+                                <i style="height:34%"></i>
+                                <i style="height:48%"></i>
+                                <i style="height:42%"></i>
+                                <i style="height:68%"></i>
+                                <i style="height:57%"></i>
+                                <i style="height:86%"></i>
+                                <i style="height:74%"></i>
+                                <i style="height:100%"></i>
+                            </div>
+
+                            <div class="chart-days">
+                                <span>W1</span><span>W2</span>
+                                <span>W3</span><span>W4</span>
+                            </div>
+                        </div>
+
+                        <div class="next-step">
+                            <span class="step-icon">✓</span>
+                            <div>
+                                <b>Keep moving forward</b>
+                                <small>Your next opportunity is one step away</small>
+                            </div>
+                            <span class="arrow">↗</span>
+                        </div>
+                    </div>
+
+                    <div class="floating-note note-top">
+                        <span class="note-icon">✳</span>
+                        <div>
+                            <b>One step at a time</b>
+                            <small>Your journey, organized</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-note note-bottom">
+                        <span class="note-icon">↗</span>
+                        <div>
+                            <b>Stay on track</b>
+                            <small>Every update in one place</small>
+                        </div>
+                    </div>
+
+                    <span class="visual-caption">A LITTLE MORE CLARITY, EVERY DAY</span>
+                </div>
+            </div>
+
+            <!-- PROCESS STRIP -->
+            <div class="trust-strip">
+  <div class="container trust-inner">
+    <span>YOUR JOURNEY, SIMPLIFIED</span>
+    <b>Discover</b>
+    <b>Apply</b>
+    <b>Track</b>
+    <b>Grow</b>
+  </div>
+</div>
+
+            <!-- FEATURES -->
+            <section class="section container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">A CLEARER WAY FORWARD</span>
+                        <h2>
+                            Less searching
+                            <em>More moving.</em>
+                        </h2>
+                    </div>
+                    <p>
+                        Everything you need to stay organized while
+                        finding and applying for your next internship
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <span class="feature-number">01 / FIND</span>
+                        <div class="feature-icon">⌕</div>
+                        <h3>Discover opportunities</h3>
+                        <p>
+                            Explore internship listings and find roles
+                            that match your interests and goals
+                        </p>
+                        <a href="#opportunities" class="inline-link">
+                            Browse opportunities ↗
+                        </a>
+                    </article>
+
+                    <article class="feature-card featured">
+                        <span class="feature-number">02 / APPLY</span>
+                        <div class="feature-icon">↗</div>
+                        <h3>Apply with confidence</h3>
+                        <p>
+                            Keep your application details and supporting
+                            information organized in one place
+                        </p>
+                        <a href="#register" class="inline-link">
+                            Create an account ↗
+                        </a>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-number">03 / TRACK</span>
+                        <div class="feature-icon">◎</div>
+                        <h3>Track your progress</h3>
+                        <p>
+                            Follow each application status and stay
+                            informed about what happens next
+                        </p>
+                        <a href="#login" class="inline-link">
+                            View your dashboard ↗
+                        </a>
+                    </article>
+                </div>
+            </section>
+
+            <!-- HOME CTA -->
+            <section class="cta-band">
+                <div class="container cta-inner">
+                    <div>
+                        <span class="eyebrow light-eyebrow">READY FOR WHAT'S NEXT?</span>
+                        <h2>
+                            Your next move
+                            could be <em>the one.</em>
+                        </h2>
+                    </div>
+                    <a href="#register" class="btn btn-white">
+                        Start your journey <span>↗</span>
+                    </a>
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- ABOUT PAGE -->
+        <section class="page" id="page-about">
+
+            <div class="page-hero container">
+                <span class="eyebrow">A LITTLE ABOUT US</span>
+                <h1>
+                    Making the internship journey
+                    feel <em>less overwhelming.</em>
+                </h1>
+                <p class="lead">
+                    InternTrack is a web-based platform concept designed
+                    to make the internship application journey more
+                    organized for students and administrators
+                </p>
+            </div>
+
+            <div class="container about-layout">
+                <div class="about-image">
+                    <div class="about-image-inner">
+                        <span class="big-quote">“</span>
+                        <h2>One place.<br>Every next step</h2>
+                        <span class="about-stamp">
+                            DISCOVER · APPLY · TRACK
+                        </span>
+                        <span class="about-image-number">IT — 01</span>
+                    </div>
+                </div>
+
+                <div class="about-copy">
+                    <span class="eyebrow">WHY WE BUILT IT</span>
+                    <h2>
+                        Your applications shouldn't feel
+                        <em>scattered.</em>
+                    </h2>
+
+                    <p>
+                        Students may need to check different sources,
+                        prepare documents repeatedly, and follow up on
+                        applications across multiple channels
+                        InternTrack brings the key steps into one
+                        organized experience
+                    </p>
+
+                    <p>
+                        For administrators, it provides a structured
+                        way to publish opportunities, review submissions,
+                        and update application progress
+                    </p>
+
+                    <div class="about-points">
+                        <div>
+                            <b>01</b>
+                            <span>
+                                <strong>For students</strong>
+                                <small>Find roles, apply, and monitor status</small>
+                            </span>
+                        </div>
+                        <div>
+                            <b>02</b>
+                            <span>
+                                <strong>For administrators</strong>
+                                <small>Manage listings and review applications</small>
+                            </span>
+                        </div>
+                        <div>
+                            <b>03</b>
+                            <span>
+                                <strong>One connected flow</strong>
+                                <small>A clearer process from discovery to decision</small>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="section container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">HOW IT WORKS</span>
+                        <h2>
+                            Three steps
+                            <em>One smoother process.</em>
+                        </h2>
+                    </div>
+                    <p>
+                        Designed around the key stages
+                        of an internship application
+                    </p>
+                </div>
+
+                <div class="steps-grid">
+                    <div>
+                        <span>01</span>
+                        <h3>Discover</h3>
+                        <p>Browse available internships and read their requirements</p>
+                    </div>
+                    <div>
+                        <span>02</span>
+                        <h3>Apply</h3>
+                        <p>Submit your details and supporting documents</p>
+                    </div>
+                    <div>
+                        <span>03</span>
+                        <h3>Track</h3>
+                        <p>Check application progress and administrator updates</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cta-band">
+                <div class="container cta-inner">
+                    <div>
+                        <span class="eyebrow light-eyebrow">TAKE THE NEXT STEP</span>
+                        <h2>Start exploring<br>your opportunities</h2>
+                    </div>
+                    <a href="#opportunities" class="btn btn-white">
+                        Explore internships ↗
+                    </a>
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- OPPORTUNITIES PAGE -->
+        <section class="page" id="page-opportunities">
+
+            <div class="container page-top">
+                <span class="eyebrow">EXPLORE OPPORTUNITIES</span>
+                <h1>
+                    Find a role that
+                    <em>moves you forward.</em>
+                </h1>
+                <p class="lead">
+                    Browse internship opportunities and discover
+                    where your next experience could begin
+                </p>
+            </div>
+
+            <div class="container listing-wrap">
+                <div class="filter-row">
+                    <label class="search-box">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            id="searchInput"
+                            type="search"
+                            placeholder="Search role, company, or keyword"
+                        >
+                    </label>
+
+                    <select id="categoryFilter" aria-label="Filter category">
+                        <option value="all">All categories</option>
+                        <option>Technology</option>
+                        <option>Business</option>
+                        <option>Design</option>
+               -         <option>Marketing</option>
+                    </select>
+
+                    <select id="typeFilter" aria-label="Filter work type">
+                        <option value="all">All work types</option>
+                        <option>On-site</option>
+                        <option>Hybrid</option>
+                        <option>Remote</option>
+                    </select>
+                </div>
+
+                <div class="results-head">
+                    <b id="resultCount">6 opportunities</b>
+                    <span>Published internships · Live listings</span>
+                </div>
+
+                <div class="job-grid" id="jobGrid"></div>
+            </div>
+
+        </section>
+
+
+<!-- LOGIN PAGE -->
+<section class="page auth-page" id="page-login">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <span class="eyebrow">YOUR NEXT CHAPTER</span>
+      <h1>Small steps.<br><span>Big beginnings</span></h1>
+      <p>Every great career starts somewhere. Find the opportunity that helps you grow</p>
+      <div class="auth-decoration">
+        <div class="decoration-card">
+          <span class="decoration-icon">✳</span>
+          <div>
+            <strong>Your future starts here</strong>
+            <small>Discover opportunities that matter</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-heading">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Good to see you again</h2>
+        <p>Sign in to continue your internship journey</p>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="form-group">
+          <label for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Sign in <span>→</span></button>
+      </form>
+
+      <div class="auth-divider"><span>or continue with</span></div>
+      <button type="button" id="googleLoginBtn" class="btn btn-google btn-full">
+        <span class="google-mark">G</span> Continue with Google
+      </button>
+
+      <p class="auth-switch">Don't have an account? <a href="#" data-page="register">Create one</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER PAGE -->
+<section class="page auth-page" id="page-register">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <span class="eyebrow">MAKE IT HAPPEN</span>
+      <h1>Your journey<br>starts <span>today</span></h1>
+      <p>Create your account, explore internships, and take the first step toward your future career</p>
+      <div class="auth-decoration">
+        <div class="decoration-card">
+          <span class="decoration-icon">↗</span>
+          <div>
+            <strong>One profile, more possibilities</strong>
+            <small>Keep your career journey organized</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-heading">
+        <span class="eyebrow">GET STARTED</span>
+        <h2>Create your account</h2>
+        <p>Join InternTrack and discover your next opportunity</p>
+      </div>
+
+      <div id="googleAccountStatus" class="form-notice"></div>
+
+      <form id="registerForm" class="form-stack">
+        <div class="form-group">
+          <label for="regName">Full name</label>
+          <input type="text" id="regName" placeholder="Your full name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" required>
+        </div>
+
+        <div class="form-group">
+          <label for="regConfirmPassword">Confirm password</label>
+          <input type="password" id="regConfirmPassword" placeholder="Repeat your password" required>
+        </div>
+
+        <button type="submit" id="createAccountBtn" class="btn btn-primary btn-full">
+          Create account <span>→</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      <button type="button" id="googleRegisterBtn" class="btn btn-google btn-full">
+        <span class="google-mark">G</span> Sign up with Google
+      </button>
+
+      <p class="auth-switch">
+      Register as a <a href="#company-register">Company →</a>
+      </p>
+
+      <p class="auth-switch">Already have an account? <a href="#" data-page="login">Sign in</a></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- COMPANY REGISTRATION PAGE -->
+<section class="page auth-page" id="page-company-register">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <span class="eyebrow">PARTNER WITH INTERNTRACK</span>
+      <h1>Find your<br><span>next talent</span></h1>
+      <p>Register your company and connect with students looking for internship opportunities</p>
+      <div class="auth-decoration">
+        <div class="decoration-card">
+          <span class="decoration-icon">↗</span>
+          <div>
+            <strong>Build your future team</strong>
+            <small>Connect with emerging talent</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-heading">
+        <span class="eyebrow">COMPANY REGISTRATION</span>
+        <h2>Tell us about your company</h2>
+        <p>Complete the information below to register your company</p>
+      </div>
+
+      <form id="companyRegisterForm" class="form-stack">
+        <div class="form-group">
+          <label for="companyName">Company name</label>
+          <input type="text" id="companyName" placeholder="Your company name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="companyPhone">Phone number</label>
+          <input type="tel" id="companyPhone" placeholder="+62..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="companyWebsite">Company website</label>
+          <input type="url" id="companyWebsite" placeholder="https://example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="companyIndustry">Industry</label>
+          <input type="text" id="companyIndustry" placeholder="e.g. Technology, Finance" required>
+        </div>
+
+        <div class="form-group">
+          <label for="companyAddress">Company address</label>
+          <input type="text" id="companyAddress" placeholder="Company address" required>
+        </div>
+
+        <div class="form-group">
+          <label for="companyDescription">Company description</label>
+          <textarea id="companyDescription" placeholder="Tell us about your company" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          Submit registration <span>→</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Not a company? <a href="#register">Back to student registration</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- STUDENT DASHBOARD -->
+<section class="page dashboard-page" id="page-student">
+  <div class="page-container">
+    <div class="dashboard-welcome">
+      <div>
+        <span class="eyebrow">STUDENT SPACE</span>
+        <h1>Welcome back, <span id="studentName">Student</span>!</h1>
+        <p>Here's what's happening with your internship journey</p>
+      </div>
+      <a href="#" class="btn btn-primary" data-page="opportunities">Explore internships <span>→</span></a>
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Total applications</span>
+        <strong id="statTotal">0</strong>
+        <span class="stat-caption">Your submitted applications</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Under review</span>
+        <strong id="statReview">0</strong>
+        <span class="stat-caption">Waiting for a response</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Rejected</span>
+        <strong id="statInterview">0</strong>
+        <span class="stat-caption">No longer in consideration</span>
+      </article>
+      <article class="stat-card stat-card-accent">
+        <span class="stat-label">Accepted</span>
+        <strong id="statAccepted">0</strong>
+        <span class="stat-caption">New beginnings ahead</span>
+      </article>
+    </div>
+
+    <div class="dashboard-section">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">YOUR PROGRESS</span>
+          <h2>Recent applications</h2>
+        </div>
+        <a href="#" class="text-link" data-page="my-applications">View all applications →</a>
+      </div>
+      <div id="recentApplications" class="application-list">
+        <div class="empty-state">
+          <span class="empty-icon">✳</span>
+          <h3>Your journey is waiting</h3>
+          <p>Once you apply for an internship, your applications will appear here</p>
+          <a href="#" class="btn btn-primary" data-page="opportunities">Find an internship</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MY APPLICATIONS -->
+<section class="page dashboard-page" id="page-my-applications">
+  <div class="page-container">
+    <div class="page-intro">
+      <span class="eyebrow">KEEP TRACK</span>
+      <h1>My applications<span class="heading-dot">.</span></h1>
+      <p>All your internship applications, organized in one place</p>
+    </div>
+
+    <div class="list-toolbar">
+      <div>
+        <strong id="applicationCount">0 applications</strong>
+        <span class="muted-text"> submitted so far</span>
+      </div>
+    </div>
+
+    <div id="allApplications" class="application-list">
+      <div class="empty-state">
+        <span class="empty-icon">↗</span>
+        <h3>No applications yet</h3>
+        <p>Explore opportunities and take your first step</p>
+        <a href="#" class="btn btn-primary" data-page="opportunities">Explore opportunities</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page dashboard-page" id="page-profile">
+  <div class="page-container">
+    <div class="page-intro">
+      <span class="eyebrow">YOUR PERSONAL SPACE</span>
+      <h1>Profile settings<span class="heading-dot">.</span></h1>
+      <p>Keep your information up to date</p>
+    </div>
+
+    <div class="settings-layout">
+      <div class="settings-aside">
+        <div class="profile-avatar">✳</div>
+        <h3>Your profile</h3>
+        <p>Make a good first impression with a complete profile</p>
+      </div>
+
+      <div class="settings-main">
+        <form id="profileForm" class="form-stack">
+          <div class="form-group">
+            <label for="profileName">Full name</label>
+            <input type="text" id="profileName" placeholder="Your full name">
+          </div>
+
+          <div class="form-group">
+            <label for="profileEmail">Email address</label>
+            <input type="email" id="profileEmail" placeholder="you@example.com" readonly>
+          </div>
+
+          <div class="form-group">
+            <label for="profileProgram">Study program</label>
+            <input type="text" id="profileProgram" placeholder="e.g. Information Systems">
+          </div>
+
+          <div class="form-group">
+            <label for="profileBio">About me</label>
+            <textarea id="profileBio" rows="5" placeholder="Tell us a little about yourself..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save changes <span>→</span></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERNSHIP DETAIL -->
+<section class="page dashboard-page" id="page-detail">
+  <div class="page-container">
+    <a href="#" class="back-link" data-page="opportunities">← Back to opportunities</a>
+    <div id="jobDetail" class="job-detail-content">
+      <div class="empty-state">
+        <span class="empty-icon">✳</span>
+        <h3>Opportunity details</h3>
+        <p>Select an internship to see more information</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLY FORM -->
+<section class="page dashboard-page" id="page-apply">
+  <div class="page-container narrow-container">
+    <a href="#" class="back-link" data-page="opportunities">← Back to opportunities</a>
+
+    <div class="page-intro">
+      <span class="eyebrow">TAKE THE NEXT STEP</span>
+      <h1>Apply for an internship<span class="heading-dot">.</span></h1>
+      <p>Your application and CV will be shared with the internship owner and Admin. Track status updates in My applications</p>
+    </div>
+
+    <div class="apply-card">
+      <div class="apply-job-summary">
+        <span class="eyebrow">YOU'RE APPLYING FOR</span>
+        <h2 id="applyJobTitle">Internship position</h2>
+      </div>
+
+      <form id="applyForm" class="form-stack">
+        <input type="hidden" id="applyJobId">
+
+        <div class="form-group">
+          <label for="applyName">Full name</label>
+          <input type="text" id="applyName" placeholder="Your full name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="applyEmail">Email address</label>
+          <input type="email" id="applyEmail" placeholder="you@example.com" required readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="applyAge">Age</label>
+          <input type="number" id="applyAge" min="15" max="100" required>
+        </div>
+
+        <div class="form-group">
+          <label for="applyPhone">Phone number</label>
+          <input type="tel" id="applyPhone" placeholder="+62..." required>
+        </div>
+
+        <div class="form-group">
+          <label for="applyEducation">Education / study program</label>
+          <input type="text" id="applyEducation" placeholder="e.g. Information Systems, President University" required>
+        </div>
+
+        <div class="form-group">
+          <label for="applyMessage">Why are you interested?</label>
+          <textarea id="applyMessage" rows="5" placeholder="Tell the company why you're interested in this opportunity..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="applyResume">CV (PDF, max 2 MB)</label>
+          <input type="file" id="applyResume" accept="application/pdf,.pdf" required>
+          <small class="field-hint">Your CV is shared privately with the internship company and Admin</small>
+        </div>
+
+        <div class="form-group">
+          <label for="applyLink">Portfolio / LinkedIn link (optional)</label>
+          <input type="url" id="applyLink" placeholder="https://...">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Submit application <span>→</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section class="page dashboard-page role-dashboard admin-role-dashboard" id="page-admin">
+  <div class="page-container role-dashboard-layout">
+    <aside class="role-sidebar"><div class="role-sidebar-brand"><strong>InternTrack</strong><span>ADMIN PANEL</span></div><span class="role-sidebar-label">WORKSPACE</span>
+      <a href="#admin" data-role-section="overview" class="role-side-link active">⌂ <span>Overview</span></a>
+      <a href="#admin" data-role-section="company-applications" class="role-side-link">▣ <span>Company Applications</span></a>
+      <a href="#admin" data-role-section="student-applications" class="role-side-link">♙ <span>Student Applications</span></a>
+      <a href="#admin" data-role-section="internship-management" class="role-side-link">▤ <span>Internship Management</span></a>
+      <span class="role-sidebar-label">MANAGEMENT</span><a href="#admin" data-role-section="user-management" class="role-side-link">♧ <span>User Management</span></a><a href="#admin" data-role-section="settings" class="role-side-link">⚙ <span>Settings</span></a>
+    </aside><div class="role-dashboard-content">
+    <div class="dashboard-welcome">
+      <div>
+        <span class="eyebrow">ADMIN WORKSPACE</span>
+        <h1>Manage the opportunities<span class="heading-dot">.</span></h1>
+        <p>Monitor internships and keep track of student applications</p>
+      </div>
+      <button type="button" id="addJobBtn" class="btn btn-primary">+ Add internship</button>
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Total internships</span>
+        <strong id="adminJobs">0</strong>
+        <span class="stat-caption">Available opportunities</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Applications</span>
+        <strong id="adminApps">0</strong>
+        <span class="stat-caption">Student submissions</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Under review</span>
+        <strong id="adminReview">0</strong>
+        <span class="stat-caption">Need your attention</span>
+      </article>
+      <article class="stat-card stat-card-accent">
+        <span class="stat-label">Accepted</span>
+        <strong id="adminAccepted">0</strong>
+        <span class="stat-caption">Successful applications</span>
+      </article>
+    </div>
+
+    <div id="adminModeration"></div>
+
+    <div class="dashboard-section">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">STUDENT SUBMISSIONS</span>
+          <h2>Application management</h2>
+        </div>
+      </div>
+      <div id="adminApplicationList" class="application-list">
+        <div class="empty-state">
+          <span class="empty-icon">✳</span>
+          <h3>No applications yet</h3>
+          <p>Student submissions will appear here</p>
+        </div>
+      </div>
+    </div>
+    <div class="dashboard-section" id="adminUserManagement">
+      <div class="section-heading-row"><div><span class="eyebrow">MANAGEMENT</span><h2>User management</h2></div></div>
+      <div id="adminUserList" class="application-list"><p class="muted">Loading user accounts..</p></div>
+    </div>
+    <div class="dashboard-section" id="adminSettings">
+      <div class="section-heading-row"><div><span class="eyebrow">ACCOUNT</span><h2>Admin settings</h2></div></div>
+      <div id="adminSettingsDetails"></div>
+    </div>
+
+    <div class="dashboard-section">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">OPPORTUNITY CONTROL</span>
+          <h2>Internship listings</h2>
+        </div>
+      </div>
+      <div id="adminJobList" class="admin-job-list">
+        <div class="empty-state">
+          <span class="empty-icon">↗</span>
+          <h3>No internship listings</h3>
+          <p>Add your first opportunity to get started</p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOT FOUND -->
+<section class="page not-found-page" id="page-not-found">
+  <div class="not-found-content">
+    <span class="not-found-number">404</span>
+    <span class="eyebrow">A LITTLE DETOUR</span>
+    <h1>Looks like you're lost</h1>
+    <p>The page you're looking for doesn't seem to exist</p>
+    <a href="#" class="btn btn-primary" data-page="home">Back to home <span>→</span></a>
+  </div>
+</section>
+
+<!-- COMPANY DASHBOARD -->
+<section class="page dashboard-page role-dashboard company-role-dashboard" id="page-company">
+  <div class="page-container role-dashboard-layout">
+    <aside class="role-sidebar"><div class="role-sidebar-brand"><strong>InternTrack</strong><span>COMPANY PORTAL</span></div><span class="role-sidebar-label">WORKSPACE</span>
+      <a href="#company" data-role-section="overview" class="role-side-link active">⌂ <span>Overview</span></a>
+      <a href="#company" data-role-section="company-profile" class="role-side-link">▣ <span>Company Profile</span></a>
+      <a href="#company" data-role-section="verification-status" class="role-side-link">✓ <span>Verification Status</span></a>
+      <a href="#company" data-role-section="my-internships" class="role-side-link">▤ <span>My Internships</span></a>
+      <a href="#company" data-role-section="applicant-management" class="role-side-link">♙ <span>Applicant Management</span></a>
+      <a href="#company" data-role-section="settings" class="role-side-link">⚙ <span>Settings</span></a>
+    </aside><div class="role-dashboard-content">
+
+    <div class="dashboard-welcome">
+      <div>
+        <span class="eyebrow">COMPANY WORKSPACE</span>
+        <h1>Manage your internships<span class="heading-dot">.</span></h1>
+        <p>Publish opportunities and review student applications</p>
+      </div>
+      <button type="button" id="companyAddJobBtn" class="btn btn-primary">
+        + Add internship
+      </button>
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Your internships</span>
+        <strong id="companyJobs">0</strong>
+        <span class="stat-caption">Published by your company</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Total applicants</span>
+        <strong id="companyApplicants">0</strong>
+        <span class="stat-caption">Applications received</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Under review</span>
+        <strong id="companyReview">0</strong>
+        <span class="stat-caption">Waiting for review</span>
+      </article>
+
+      <article class="stat-card stat-card-accent">
+        <span class="stat-label">Accepted</span>
+        <strong id="companyAccepted">0</strong>
+        <span class="stat-caption">Successful applications</span>
+      </article>
+    </div>
+
+    <div class="dashboard-section" id="companyProfileSection">
+      <div class="section-heading-row"><div><span class="eyebrow">COMPANY PROFILE</span><h2>Your company details</h2></div></div>
+      <div id="companyProfileDetails" class="application-list"></div>
+    </div>
+
+    <div class="dashboard-section" id="companyVerificationSection">
+      <div class="section-heading-row"><div><span class="eyebrow">VERIFICATION</span><h2>Verification status</h2></div></div>
+      <div id="companyVerificationDetails"></div>
+    </div>
+
+    <div class="dashboard-section" id="companySettings">
+      <div class="section-heading-row"><div><span class="eyebrow">ACCOUNT</span><h2>Company settings</h2></div></div>
+      <div id="companySettingsDetails"></div>
+    </div>
+
+    <div class="dashboard-section">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">YOUR LISTINGS</span>
+          <h2>Internship management</h2>
+        </div>
+      </div>
+
+      <div id="companyJobList" class="admin-job-list">
+        <div class="empty-state">
+          <span class="empty-icon">↗</span>
+          <h3>No internship listings yet</h3>
+          <p>Create your first opportunity to get started</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-section">
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">STUDENT SUBMISSIONS</span>
+          <h2>Applicants</h2>
+        </div>
+      </div>
+
+      <div id="companyApplicantList" class="application-list">
+        <div class="empty-state">
+          <span class="empty-icon">✳</span>
+          <h3>No applicants yet</h3>
+          <p>Student applications for your internships will appear here</p>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="brand" data-page="home">
+        <span class="brand-symbol">i</span>
+        <span>interntrack<span class="brand-dot">.</span></span>
+      </a>
+      <p>Find your direction.<br>Build your next chapter</p>
+    </div>
+
+    <div class="footer-column">
+      <strong>Explore</strong>
+      <a href="#" data-page="home">Home</a>
+      <a href="#" data-page="about">About us</a>
+      <a href="#" data-page="opportunities">Opportunities</a>
+    </div>
+
+    <div class="footer-column">
+      <strong>Your account</strong>
+      <a href="#" data-page="login">Sign in</a>
+      <a href="#" data-page="register">Create account</a>
+    </div>
+
+    <div class="footer-note">
+      <span class="eyebrow">START SOMEWHERE</span>
+      <p>Your next opportunity might be one click away</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 InternTrack. All rights reserved</span>
+    <span>Made for the next generation</span>
+  </div>
+</footer>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL -->
+<div id="modal" class="modal hidden" aria-hidden="true">
+  <div id="modalBackdrop" class="modal-backdrop"></div>
+
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <button
+      type="button"
+      id="modalClose"
+      class="modal-close"
+      aria-label="Close modal"
+    >×</button>
+
+    <div id="modalContent" class="modal-content"></div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script type="module" src="firebase-auth.js"></script>
+</body>
+</html>
