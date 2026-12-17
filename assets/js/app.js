@@ -1601,67 +1601,68 @@ function addJob(initialJob = null) {
   const isEditing = Boolean(initialJob);
 
   showModal(`
-    <h2>${isEditing ? "Edit" : "Add"} internship opportunity</h2>
+    <div class="job-editor">
+      <div class="job-editor-heading">
+        <div>
+          <span class="job-editor-kicker">${isEditing ? "OPPORTUNITY MANAGEMENT" : "COMPANY WORKSPACE"}</span>
+          <h2>${isEditing ? "Edit opportunity" : "Create an opportunity"}</h2>
+          <p>${isEditing ? "Keep the listing details accurate and up to date." : "Share a role students can discover and apply for."}</p>
+        </div>
+        <span class="job-editor-index">${isEditing ? "02" : "01"}<small> / 03</small></span>
+      </div>
 
-    <form id="addJobForm" class="form">
-      <label>
-        Job title
-        <input id="newJobTitle" required>
-      </label>
+      <form id="addJobForm" class="form job-editor-form">
+        <section class="job-form-section">
+          <div class="job-form-section-title"><span>01</span><div><strong>Basic information</strong><small>Give your opportunity a clear identity.</small></div></div>
+          <div class="job-form-grid">
+            <label class="job-field job-field-full" for="newJobTitle">Job title <em>Required</em>
+              <input id="newJobTitle" placeholder="e.g. UI/UX Design Intern" required>
+            </label>
+            <label class="job-field" for="newJobCompany">Company name <em>Required</em>
+              <input id="newJobCompany" placeholder="Your company name" required>
+            </label>
+            <label class="job-field" for="newJobCategory">Category
+              <select id="newJobCategory"><option>Technology</option><option>Business</option><option>Design</option><option>Marketing</option></select>
+            </label>
+          </div>
+        </section>
 
-      <label>
-        Company (approved company name)
-        <input id="newJobCompany" required>
-      </label>
+        <section class="job-form-section">
+          <div class="job-form-section-title"><span>02</span><div><strong>Work arrangement</strong><small>Help applicants understand the role conditions.</small></div></div>
+          <div class="job-form-grid">
+            <label class="job-field" for="newJobType">Work type
+              <select id="newJobType"><option>On-site</option><option>Hybrid</option><option>Remote</option></select>
+            </label>
+            <label class="job-field" for="newJobLocation">Location <em>Required</em>
+              <input id="newJobLocation" placeholder="e.g. Jakarta" required>
+            </label>
+            <label class="job-field" for="newJobSalary">Compensation
+              <input id="newJobSalary" placeholder="e.g. Rp2.000.000 / month or Unpaid">
+            </label>
+            <label class="job-field" for="newJobDeadline">Application deadline <em>Required</em>
+              <input id="newJobDeadline" type="date" required>
+            </label>
+          </div>
+        </section>
 
-      <label>
-        Category
-        <select id="newJobCategory">
-          <option>Technology</option>
-          <option>Business</option>
-          <option>Design</option>
-          <option>Marketing</option>
-        </select>
-      </label>
+        <section class="job-form-section">
+          <div class="job-form-section-title"><span>03</span><div><strong>Role details</strong><small>Describe the work and who should apply.</small></div></div>
+          <div class="job-form-grid">
+            <label class="job-field job-field-full" for="newJobDescription">Description <em>Required</em>
+              <textarea id="newJobDescription" rows="4" placeholder="Describe the responsibilities, learning opportunities, and day-to-day work..." required></textarea>
+            </label>
+            <label class="job-field job-field-full" for="newJobRequirements">Requirements <em>Required</em>
+              <textarea id="newJobRequirements" rows="4" placeholder="List the skills, qualifications, and experience applicants should have..." required></textarea>
+            </label>
+          </div>
+        </section>
 
-      <label>
-        Work type
-        <select id="newJobType">
-          <option>On-site</option>
-          <option>Hybrid</option>
-          <option>Remote</option>
-        </select>
-      </label>
-
-      <label>
-        Location
-        <input id="newJobLocation" required>
-      </label>
-
-      <label>
-        Compensation
-        <input id="newJobSalary" placeholder="e.g. Unpaid">
-      </label>
-
-      <label>
-        Description
-        <textarea id="newJobDescription" rows="3" required></textarea>
-      </label>
-
-      <label>
-        Requirements
-        <textarea id="newJobRequirements" rows="3" required></textarea>
-      </label>
-
-      <label>
-        Application deadline
-        <input id="newJobDeadline" type="date" required>
-      </label>
-
-      <button class="btn btn-dark" type="submit">
-        ${isEditing ? "Save changes" : "Add opportunity"}
-      </button>
-    </form>
+        <div class="job-editor-footer">
+          <p><strong>Before publishing</strong><span>Review the details to make sure students have the information they need.</span></p>
+          <button class="btn btn-primary job-editor-submit" type="submit">${isEditing ? "Save changes" : "Publish opportunity"}<span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </div>
   `);
 
   $("newJobTitle").value = initialJob?.title || "";
