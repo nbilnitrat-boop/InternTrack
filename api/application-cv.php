@@ -1,3 +1,4 @@
+
 <?php
 
 declare(strict_types=1);
@@ -12,7 +13,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 }
 
 try {
-    $applicationId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+    $applicationId = filter_var(
+        $_GET['id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
     if (!$applicationId || $applicationId < 1) {
         jsonResponse([
             'success' => false,
@@ -22,12 +27,15 @@ try {
 
     $pdo = getDatabase();
     $account = getApplicationAccount($pdo, verifyFirebaseToken());
+
     $isAdmin = isInternTrackAdmin($account);
     $isCompany = isApprovedInternTrackCompany($pdo, $account);
 
     $statement = $pdo->prepare(
-        'SELECT application.student_id, application.cv_file,
-                internship.company_id, company.user_id AS company_user_id
+        'SELECT application.student_id,
+                application.cv_file,
+                internship.company_id,
+                company.user_id AS company_user_id
          FROM applications AS application
          INNER JOIN internships AS internship
            ON internship.id = application.internship_id
@@ -36,6 +44,7 @@ try {
          WHERE application.id = ?
          LIMIT 1'
     );
+
     $statement->execute([$applicationId]);
     $application = $statement->fetch();
 
@@ -46,10 +55,15 @@ try {
         ], 404);
     }
 
-    $isApplicant = (int) $application['student_id'] === (int) $account['id'];
+    // Check whether the logged-in user is the applicant.
+    $isApplicant =
+        (int) $application['student_id'] === (int) $account['id'];
+
+    // Check whether the logged-in company owns this application.
     $isApplicationCompany = $isCompany
         && (int) $application['company_user_id'] === (int) $account['id'];
 
+    // Only admin, applicant, or the approved owning company can access the CV.
     if (!$isAdmin && !$isApplicant && !$isApplicationCompany) {
         jsonResponse([
             'success' => false,
@@ -58,27 +72,36 @@ try {
     }
 
     $storedName = (string) $application['cv_file'];
+
     if (!preg_match('/^[a-f0-9]{32}\.pdf$/', $storedName)) {
         throw new RuntimeException('The stored CV reference is invalid.');
     }
 
-    $path = getApplicationCvDirectory() . DIRECTORY_SEPARATOR . $storedName;
-    if (!is_file($path) || !is_readable($path)) {
+    // Download the private PDF from Supabase Storage.
+    $pdfContent = downloadApplicationCv($storedName);
+
+    if ($pdfContent === '') {
         jsonResponse([
             'success' => false,
             'message' => 'The CV file is unavailable.',
         ], 404);
     }
 
+    // Send the PDF to the browser.
     header('Content-Type: application/pdf');
     header('Content-Disposition: attachment; filename="CV.pdf"');
-    header('Content-Length: ' . (string) filesize($path));
+    header('Content-Length: ' . strlen($pdfContent));
     header('Cache-Control: private, no-store');
     header('X-Content-Type-Options: nosniff');
-    readfile($path);
+
+    echo $pdfContent;
     exit;
+
 } catch (Throwable $e) {
-    error_log('InternTrack CV download error: ' . $e->getMessage());
+    error_log(
+        'InternTrack CV download error: ' . $e->getMessage()
+    );
+
     jsonResponse([
         'success' => false,
         'message' => 'Unable to download the CV.',
