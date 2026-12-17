@@ -81,6 +81,7 @@ try {
     if (!$account) {
         throw new RuntimeException('Unable to create or locate the account.');
     }
+
     if ($account['account_status'] === 'suspended') {
         $pdo->rollBack();
         jsonResponse([
@@ -89,22 +90,16 @@ try {
         ], 403);
     }
 
-    
-$company = getInternTrackCompany($pdo, (int) $account['id']);
+    $company = getInternTrackCompany($pdo, (int) $account['id']);
+    $emailIsAdmin = $email === 'nanab210706@gmail.com';
 
-$emailIsAdmin = in_array($email, [
-    'nanab210706@gmail.com',
-    'rinrin70@gmail.com',
-    
-], true);
-
-$role = $emailIsAdmin
-    ? 'admin'
-    : (
-        $company && $company['verification_status'] === 'approved'
-            ? 'company'
-            : 'student'
-    );
+    $role = $emailIsAdmin
+        ? 'admin'
+        : (
+            $company && $company['verification_status'] === 'approved'
+                ? 'company'
+                : 'student'
+        );
 
     $update = $pdo->prepare(
         'UPDATE users SET email = ?, role = ?, updated_at = NOW() WHERE id = ?'
@@ -117,6 +112,7 @@ $role = $emailIsAdmin
     );
     $result->execute([$account['id']]);
     $account = $result->fetch();
+
     $account['company_id'] = isset($company['id']) ? (int) $company['id'] : null;
     $account['company_name'] = $company['company_name'] ?? '';
     $account['company_industry'] = $company['industry'] ?? '';
@@ -124,6 +120,7 @@ $role = $emailIsAdmin
     $account['verification_note'] = $company['verification_note'] ?? null;
 
     $pdo->commit();
+
     jsonResponse([
         'success' => true,
         'message' => 'User synchronized successfully.',
@@ -133,7 +130,9 @@ $role = $emailIsAdmin
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
+
     error_log('InternTrack Auth Sync Error: ' . $e->getMessage());
+
     jsonResponse([
         'success' => false,
         'message' => 'Authentication synchronization failed.',
