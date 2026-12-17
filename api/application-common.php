@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/bootstrap.php';
@@ -221,19 +222,6 @@ function getApplicationAccount(PDO $pdo, array $claims): array
  * Check whether the account is the designated InternTrack admin.
  */
 function isInternTrackAdmin(array $account): bool
-{
-    $adminEmails = [
-        'nanab210706@gmail.com',
-        'rinrin70@gmail.com',
-    ];
-
-    return $account['role'] === 'admin'
-        && in_array(
-            strtolower(trim($account['email'])),
-            $adminEmails,
-            true
-        );
-}
 {
     return $account['role'] === 'admin'
         && $account['email'] === 'nanab210706@gmail.com';
