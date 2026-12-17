@@ -1,5 +1,6 @@
 <?php
 
+declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
@@ -42,6 +43,7 @@ function getApplicationAccount(PDO $pdo, array $claims): array
     }
 
     $account['email'] = $email;
+
     return $account;
 }
 
@@ -58,9 +60,10 @@ function isApprovedInternTrackCompany(PDO $pdo, array $account): bool
     }
 
     $statement = $pdo->prepare(
-        "SELECT id FROM companies
+        "SELECT id
+         FROM companies
          WHERE user_id = ?
-         AND verification_status = 'approved'
+           AND verification_status = 'approved'
          LIMIT 1"
     );
     $statement->execute([$account['id']]);
@@ -84,87 +87,25 @@ function getInternTrackCompany(PDO $pdo, int $userId): ?array
     return $company ?: null;
 }
 
-/**
- * Supabase private CV storage helpers.
- */
-function supabaseStorageRequest(
-    string $method,
-    string $storedName,
-    ?string $body = null
-): string {
-    $supabaseUrl = rtrim((string) getenv('SUPABASE_URL'), '/');
-    $secretKey = (string) getenv('SUPABASE_SERVICE_ROLE_KEY');
-
-    if ($supabaseUrl === '' || $secretKey === '') {
-        throw new RuntimeException('Supabase storage configuration is missing.');
-    }
-
-    if (!preg_match('/^[a-f0-9]{32}\.pdf$/', $storedName)) {
-        throw new RuntimeException('Invalid CV storage reference.');
-    }
-
-    if (!function_exists('curl_init')) {
-        throw new RuntimeException('PHP cURL extension is unavailable.');
-    }
-
-    $url = $supabaseUrl
-        . '/storage/v1/object/application-cvs/'
-        . rawurlencode($storedName);
-
-    $headers = [
-        'Authorization: Bearer ' . $secretKey,
-        'apikey: ' . $secretKey,
-    ];
-
-    if ($method === 'POST') {
-        $headers[] = 'Content-Type: application/pdf';
-        $headers[] = 'x-upsert: false';
-    }
-
-    $curl = curl_init($url);
-
-    curl_setopt_array($curl, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CUSTOMREQUEST => $method,
-        CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_TIMEOUT => 60,
-    ]);
-
-    if ($body !== null) {
-        curl_setopt($curl, CURLOPT_POSTFIELDS, $body);
-    }
-
-    $response = curl_exec($curl);
-    $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    $error = curl_error($curl);
-
-    curl_close($curl);
-
-    if ($response === false || $status < 200 || $status >= 300) {
-        error_log('Supabase Storage request failed. HTTP: ' . $status . ' ' . $error);
-        throw new RuntimeException('Supabase CV storage request failed.');
-    }
-
-    return (string) $response;
-}
-
-function uploadApplicationCv(string $temporaryPath, string $storedName): void
+function getApplicationCvDirectory(): string
 {
-    $content = file_get_contents($temporaryPath);
+    $documentRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
 
-    if ($content === false) {
-        throw new RuntimeException('Unable to read uploaded CV.');
+    if ($documentRoot === false) {
+        throw new RuntimeException('The web document root is unavailable.');
     }
 
-    supabaseStorageRequest('POST', $storedName, $content);
-}
+    $directory = dirname($documentRoot)
+        . DIRECTORY_SEPARATOR . 'interntrack-private'
+        . DIRECTORY_SEPARATOR . 'application-cvs';
 
-function downloadApplicationCv(string $storedName): string
-{
-    return supabaseStorageRequest('GET', $storedName);
-}
+    if (
+        !is_dir($directory) &&
+        !mkdir($directory, 0700, true) &&
+        !is_dir($directory)
+    ) {
+        throw new RuntimeException('Unable to create private CV storage.');
+    }
 
-function deleteApplicationCv(string $storedName): void
-{
-    supabaseStorageRequest('DELETE', $storedName);
+    return $directory;
 }
