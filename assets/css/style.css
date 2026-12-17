@@ -3809,3 +3809,98 @@ main {
 .role-sidebar{position:sticky;top:28px;min-height:620px;background:#fff;border:1px solid rgba(31,62,49,.08);border-radius:24px;padding:26px 18px;display:flex;flex-direction:column;gap:9px;box-shadow:0 12px 35px rgba(31,62,49,.04)}
 .role-sidebar-brand{display:flex;flex-direction:column;gap:5px;padding:0 12px 26px;color:#203b2e;font-size:20px}.role-sidebar-brand span,.role-sidebar-label{font-size:10px;letter-spacing:2px;font-weight:800;color:#879386}.role-sidebar-label{padding:14px 12px 5px}.role-side-link{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:12px;text-decoration:none;color:#68736a;font-weight:650;font-size:14px;transition:.2s}.role-side-link:hover,.role-side-link.active{background:#1d4937;color:#fff}.role-dashboard-content{min-width:0}.role-dashboard-content .page-container{padding:0}.role-dashboard .dashboard-welcome{margin-top:12px}.role-dashboard .dashboard-section{scroll-margin-top:24px}
 @media(max-width:900px){.role-dashboard-layout{grid-template-columns:1fr;gap:20px}.role-sidebar{position:relative;top:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.role-sidebar-brand,.role-sidebar-label{grid-column:1/-1}.role-sidebar-brand{padding-bottom:8px}.role-side-link{font-size:12px;padding:10px}}
+
+/* =========================================================
+   INTERNTRACK COMPANY EXPERIENCE — OPPORTUNITY EDITOR
+   Visual-only refinement; existing form IDs and API flow retained.
+========================================================= */
+#modal .modal-dialog:has(.job-editor) {
+  width: min(820px, 100%);
+  max-height: min(92vh, 960px);
+  padding: 0;
+  overflow-x: hidden;
+  border: 1px solid #e5e9df;
+  border-radius: 26px;
+  background: #fbfcf8;
+  box-shadow: 0 32px 90px rgba(18, 43, 31, .22);
+}
+#modal .modal-dialog:has(.job-editor) .modal-close {
+  z-index: 3;
+  top: 22px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  color: #345545;
+  background: #edf2eb;
+  transition: transform .2s ease, background .2s ease;
+}
+#modal .modal-dialog:has(.job-editor) .modal-close:hover { transform: rotate(90deg); background: #e1eadf; }
+#modal .modal-content:has(.job-editor) { padding: 0; }
+.job-editor { color: #1e3027; }
+.job-editor-heading {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+  padding: 38px 42px 30px; color: #f8faf5; background: #1d4937;
+}
+.job-editor-kicker { display: block; margin-bottom: 12px; color: #c6d6a0; font-size: 10px; font-weight: 800; letter-spacing: 2.2px; }
+.job-editor-heading h2 { margin: 0 0 9px; color: #fff; font-size: clamp(25px, 4vw, 34px); line-height: 1.1; letter-spacing: -.9px; }
+.job-editor-heading p { max-width: 470px; margin: 0; color: rgba(255,255,255,.72); font-size: 13px; line-height: 1.6; }
+.job-editor-index { padding-top: 18px; color: #d6e3c4; font-size: 27px; font-weight: 750; letter-spacing: -1px; white-space: nowrap; }
+.job-editor-index small { color: rgba(255,255,255,.5); font-size: 11px; letter-spacing: 1px; }
+.job-editor-form { display: block; margin: 0 !important; padding: 8px 42px 34px; }
+.job-form-section { padding: 25px 0 27px; border-bottom: 1px solid #e7ebe2; }
+.job-form-section-title { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.job-form-section-title > span { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border-radius: 10px; color: #285a43; background: #e9f0e4; font-size: 11px; font-weight: 800; }
+.job-form-section-title strong { display: block; color: #25382d; font-size: 14px; font-weight: 750; }
+.job-form-section-title small { display: block; margin-top: 4px; color: #829087; font-size: 11px; }
+.job-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 18px; padding-left: 45px; }
+.job-field { display: flex; min-width: 0; flex-direction: column; gap: 8px; color: #405248; font-size: 12px; font-weight: 700; }
+.job-field em { margin-left: 4px; color: #9aa69b; font-size: 9px; font-style: normal; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.job-field-full { grid-column: 1 / -1; }
+.job-field input, .job-field select, .job-field textarea {
+  width: 100%; min-height: 45px; padding: 12px 14px; border: 1px solid #dfe6dc; border-radius: 11px;
+  outline: none; color: #26392e; background: #fff; font: inherit; font-size: 13px; font-weight: 450;
+  box-shadow: 0 2px 5px rgba(28, 57, 39, .025); transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.job-field textarea { min-height: 104px; resize: vertical; line-height: 1.6; }
+.job-field input::placeholder, .job-field textarea::placeholder { color: #a4aea5; }
+.job-field input:focus, .job-field select:focus, .job-field textarea:focus { border-color: #54836a; background: #fff; box-shadow: 0 0 0 3px rgba(64, 119, 83, .12); }
+.job-field input[readonly] { color: #78867b; background: #f2f5ef; cursor: not-allowed; }
+.job-editor-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 25px 0 0 45px; }
+.job-editor-footer p { display: grid; gap: 4px; max-width: 300px; margin: 0; }
+.job-editor-footer p strong { color: #405449; font-size: 11px; }
+.job-editor-footer p span { color: #8b978e; font-size: 10px; line-height: 1.5; }
+.job-editor-submit { display: inline-flex; align-items: center; justify-content: center; gap: 15px; min-height: 48px; padding: 0 21px; border-radius: 12px; white-space: nowrap; box-shadow: 0 7px 16px rgba(29, 73, 55, .16); }
+.job-editor-submit span { font-size: 17px; transition: transform .2s ease; }
+.job-editor-submit:hover span { transform: translateX(4px); }
+.job-editor-submit:disabled { opacity: .65; cursor: wait; }
+
+/* More deliberate hierarchy on the company workspace */
+.company-role-dashboard .role-dashboard-content { padding-bottom: 55px; }
+.company-role-dashboard .dashboard-welcome { align-items: flex-end; margin: 8px 0 30px; padding: 34px 36px; border: 1px solid #e4eade; border-radius: 23px; background: linear-gradient(120deg, #f7f9f2 0%, #eef3e9 100%); }
+.company-role-dashboard .dashboard-welcome .eyebrow { color: #6f866f; }
+.company-role-dashboard .dashboard-welcome h1 { max-width: 650px; color: #20392c; letter-spacing: -1.4px; }
+.company-role-dashboard .dashboard-welcome p { color: #78877b; }
+.company-role-dashboard #companyAddJobBtn { min-height: 47px; padding: 0 20px; border-radius: 12px; box-shadow: 0 7px 17px rgba(29,73,55,.14); }
+.company-role-dashboard .stats-grid { gap: 15px; }
+.company-role-dashboard .stat-card { min-height: 132px; padding: 22px; border: 1px solid #e6ebe2; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(31,62,49,.035); }
+.company-role-dashboard .stat-card strong { color: #234b37; font-size: 31px; letter-spacing: -1px; }
+.company-role-dashboard .dashboard-section { margin-top: 25px; padding: 27px; border: 1px solid #e7ebe3; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px rgba(31,62,49,.025); }
+.company-role-dashboard .section-heading-row { margin-bottom: 19px; }
+.company-role-dashboard .section-heading-row h2 { color: #263b2f; letter-spacing: -.45px; }
+.company-role-dashboard .admin-item { padding: 20px; border: 1px solid #e8ede5; border-radius: 15px; background: #fcfdfb; }
+.company-role-dashboard .admin-item + .admin-item { margin-top: 12px; }
+.company-role-dashboard .admin-item-info { gap: 7px; }
+.company-role-dashboard .admin-item-info strong { color: #2a4033; font-size: 15px; }
+.company-role-dashboard .admin-item-actions .btn { border-radius: 10px; }
+@media (max-width: 640px) {
+  #modal .modal-dialog:has(.job-editor) { max-height: 94vh; border-radius: 19px; }
+  .job-editor-heading { padding: 30px 23px 24px; }
+  .job-editor-index { font-size: 20px; }
+  .job-editor-form { padding: 5px 23px 25px; }
+  .job-form-grid { grid-template-columns: 1fr; padding-left: 0; }
+  .job-field-full { grid-column: auto; }
+  .job-editor-footer { align-items: stretch; flex-direction: column; padding-left: 0; }
+  .job-editor-submit { width: 100%; }
+  .company-role-dashboard .dashboard-welcome { align-items: flex-start; flex-direction: column; padding: 25px; }
+  .company-role-dashboard .dashboard-section { padding: 20px; }
+}
