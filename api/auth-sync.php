@@ -89,15 +89,22 @@ try {
         ], 403);
     }
 
-    $company = getInternTrackCompany($pdo, (int) $account['id']);
-    $emailIsAdmin = $email === 'nanab210706@gmail.com';
-    $role = $emailIsAdmin
-        ? 'admin'
-        : (
-            $company && $company['verification_status'] === 'approved'
-                ? 'company'
-                : 'student'
-        );
+    
+$company = getInternTrackCompany($pdo, (int) $account['id']);
+
+$emailIsAdmin = in_array($email, [
+    'nanab210706@gmail.com',
+    'rinrin70@gmail.com',
+    
+], true);
+
+$role = $emailIsAdmin
+    ? 'admin'
+    : (
+        $company && $company['verification_status'] === 'approved'
+            ? 'company'
+            : 'student'
+    );
 
     $update = $pdo->prepare(
         'UPDATE users SET email = ?, role = ?, updated_at = NOW() WHERE id = ?'
