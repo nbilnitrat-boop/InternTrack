@@ -30,6 +30,7 @@ function applicationListSql(): string
 }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
+
 if (!in_array($method, ['GET', 'POST'], true)) {
     jsonResponse(['success' => false, 'message' => 'Method not allowed.'], 405);
 }
@@ -47,11 +48,13 @@ try {
             );
         } elseif ($isCompany && ($_GET['scope'] ?? '') !== 'mine') {
             $company = getInternTrackCompany($pdo, (int) $account['id']);
+
             $statement = $pdo->prepare(
                 applicationListSql()
                 . ' WHERE internship.company_id = ?
                    ORDER BY application.created_at DESC'
             );
+
             $statement->execute([(int) $company['id']]);
         } elseif (in_array($account['role'], ['student', 'company'], true)) {
             $statement = $pdo->prepare(
@@ -59,6 +62,7 @@ try {
                 . ' WHERE application.student_id = ?
                    ORDER BY application.created_at DESC'
             );
+
             $statement->execute([(int) $account['id']]);
         } else {
             jsonResponse([
@@ -94,6 +98,7 @@ try {
         $_POST['jobId'] ?? $_POST['internshipId'] ?? null,
         FILTER_VALIDATE_INT
     );
+
     $studentName = trim((string) ($_POST['studentName'] ?? ''));
     $age = filter_var($_POST['age'] ?? null, FILTER_VALIDATE_INT);
     $phone = trim((string) ($_POST['phone'] ?? ''));
@@ -122,6 +127,7 @@ try {
     }
 
     $resume = $_FILES['resume'] ?? null;
+
     if (
         !is_array($resume) ||
         ($resume['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
@@ -132,6 +138,7 @@ try {
             'message' => 'Please attach your CV as a PDF file.',
         ], 422);
     }
+
     if ((int) $resume['size'] > 2 * 1024 * 1024) {
         jsonResponse([
             'success' => false,
@@ -140,6 +147,7 @@ try {
     }
 
     $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+
     if ($fileInfo->file((string) $resume['tmp_name']) !== 'application/pdf') {
         jsonResponse([
             'success' => false,
@@ -147,11 +155,13 @@ try {
         ], 422);
     }
 
+    // Generate a unique filename for Supabase Storage.
     $storedName = bin2hex(random_bytes(16)) . '.pdf';
-    $cvPath = getApplicationCvDirectory() . DIRECTORY_SEPARATOR . $storedName;
+    $cvUploaded = false;
 
     try {
         $pdo->beginTransaction();
+
         $internshipStatement = $pdo->prepare(
             "SELECT internship.id, internship.status, company.verification_status
              FROM internships AS internship
@@ -159,6 +169,7 @@ try {
              WHERE internship.id = ?
              FOR UPDATE"
         );
+
         $internshipStatement->execute([$internshipId]);
         $internship = $internshipStatement->fetch();
 
@@ -169,6 +180,7 @@ try {
                 $internship['verification_status'] !== 'approved')
         ) {
             $pdo->rollBack();
+
             jsonResponse([
                 'success' => false,
                 'message' => 'This internship is not currently accepting applications.',
@@ -180,18 +192,25 @@ try {
              WHERE internship_id = ? AND student_id = ?
              LIMIT 1'
         );
+
         $duplicate->execute([$internshipId, $account['id']]);
+
         if ($duplicate->fetch()) {
             $pdo->rollBack();
+
             jsonResponse([
                 'success' => false,
                 'message' => 'You have already applied for this opportunity.',
             ], 409);
         }
 
-        if (!move_uploaded_file((string) $resume['tmp_name'], $cvPath)) {
-            throw new RuntimeException('Unable to save the uploaded CV.');
-        }
+        // Upload the PDF to the private Supabase Storage bucket.
+        uploadApplicationCv(
+            (string) $resume['tmp_name'],
+            $storedName
+        );
+
+        $cvUploaded = true;
 
         $insert = $pdo->prepare(
             "INSERT INTO applications
@@ -199,6 +218,7 @@ try {
                  education, cover_letter, cv_file, portfolio_url, status)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted')"
         );
+
         $insert->execute([
             $internshipId,
             $account['id'],
@@ -211,35 +231,54 @@ try {
             $storedName,
             $portfolio !== '' ? $portfolio : null,
         ]);
+
         $applicationId = (int) $pdo->lastInsertId();
+
         $pdo->commit();
+
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        if (is_file($cvPath)) {
-            unlink($cvPath);
+
+        // Remove the uploaded file if the database insert fails.
+        if ($cvUploaded) {
+            try {
+                deleteApplicationCv($storedName);
+            } catch (Throwable $deleteError) {
+                error_log(
+                    'Unable to clean up uploaded CV: ' .
+                    $deleteError->getMessage()
+                );
+            }
         }
+
         throw $e;
     }
 
     $statement = $pdo->prepare(
         applicationListSql() . ' WHERE application.id = ? LIMIT 1'
     );
+
     $statement->execute([$applicationId]);
+
     jsonResponse([
         'success' => true,
         'message' => 'Your application has been submitted.',
         'application' => $statement->fetch(),
     ], 201);
+
 } catch (PDOException $e) {
     error_log('InternTrack application database error: ' . $e->getMessage());
+
     jsonResponse([
         'success' => false,
         'message' => 'Unable to process the application.',
     ], 500);
+
 } catch (Throwable $e) {
     error_log('InternTrack application error: ' . $e->getMessage());
+
     jsonResponse([
         'success' => false,
         'message' => 'Unable to process the application.',
