@@ -1596,74 +1596,133 @@ async function openApplicationMessages(applicationId) {
   });
 }
 
+
 function addJob(initialJob = null) {
   if (!["admin", "company"].includes(user?.role)) return;
+
   const isEditing = Boolean(initialJob);
 
   showModal(`
-    <div class="job-editor">
-      <div class="job-editor-heading">
-        <div>
-          <span class="job-editor-kicker">${isEditing ? "OPPORTUNITY MANAGEMENT" : "COMPANY WORKSPACE"}</span>
-          <h2>${isEditing ? "Edit opportunity" : "Create an opportunity"}</h2>
-          <p>${isEditing ? "Keep the listing details accurate and up to date." : "Share a role students can discover and apply for."}</p>
-        </div>
-        <span class="job-editor-index">${isEditing ? "02" : "01"}<small> / 03</small></span>
+    <div class="job-upload" id="jobUpload">
+      <button type="button" class="job-upload-toggle" id="jobUploadToggle"
+        aria-expanded="false">
+        <span class="job-upload-copy">
+          <strong>${isEditing ? "Edit internship" : "Create an internship"}</strong>
+          <small>Click to ${isEditing ? "edit" : "add"} opportunity details</small>
+        </span>
+        <span class="job-upload-icon" id="jobUploadIcon">＋</span>
+      </button>
+
+      <div class="job-upload-details" id="jobUploadDetails" hidden>
+        <form id="addJobForm" class="job-upload-form">
+          <div class="job-upload-section">
+            <span class="job-upload-label">01 — BASIC INFORMATION</span>
+
+            <label class="job-field" for="newJobTitle">
+              Job title <em>Required</em>
+              <input id="newJobTitle" maxlength="120"
+                placeholder="e.g. UI/UX Design Intern" required>
+            </label>
+
+            <div class="job-upload-grid">
+              <label class="job-field" for="newJobCompany">
+                Company name <em>Required</em>
+                <input id="newJobCompany" maxlength="120"
+                  placeholder="Company name" required>
+              </label>
+
+              <label class="job-field" for="newJobCategory">
+                Category
+                <select id="newJobCategory">
+                  <option>Technology</option>
+                  <option>Business</option>
+                  <option>Design</option>
+                  <option>Marketing</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="job-upload-section">
+            <span class="job-upload-label">02 — WORK ARRANGEMENT</span>
+
+            <div class="job-upload-grid">
+              <label class="job-field" for="newJobType">
+                Work type
+                <select id="newJobType">
+                  <option>On-site</option>
+                  <option>Hybrid</option>
+                  <option>Remote</option>
+                </select>
+              </label>
+
+              <label class="job-field" for="newJobLocation">
+                Location <em>Required</em>
+                <input id="newJobLocation" placeholder="e.g. Jakarta" required>
+              </label>
+
+              <label class="job-field" for="newJobSalary">
+                Compensation
+                <input id="newJobSalary"
+                  placeholder="e.g. Rp2.000.000 / month or Unpaid">
+              </label>
+
+              <label class="job-field" for="newJobDeadline">
+                Application deadline <em>Required</em>
+                <input id="newJobDeadline" type="date" required>
+              </label>
+            </div>
+          </div>
+
+          <div class="job-upload-section">
+            <span class="job-upload-label">03 — ROLE DETAILS</span>
+
+            <label class="job-field" for="newJobDescription">
+              Job description <em>Required</em>
+              <textarea id="newJobDescription" rows="4"
+                placeholder="Describe the responsibilities and daily tasks..."
+                required></textarea>
+            </label>
+
+            <label class="job-field" for="newJobRequirements">
+              Requirements <em>Required</em>
+              <textarea id="newJobRequirements" rows="4"
+                placeholder="List skills, qualifications and criteria..."
+                required></textarea>
+            </label>
+          </div>
+
+          <div class="job-upload-footer">
+            <button type="button" class="job-upload-cancel" id="jobUploadCancel">
+              Cancel
+            </button>
+            <button type="submit" class="job-upload-submit" id="jobUploadSubmit">
+              ${isEditing ? "Save changes" : "Publish internship"} <span>→</span>
+            </button>
+          </div>
+        </form>
       </div>
 
-      <form id="addJobForm" class="form job-editor-form">
-        <section class="job-form-section">
-          <div class="job-form-section-title"><span>01</span><div><strong>Basic information</strong><small>Give your opportunity a clear identity.</small></div></div>
-          <div class="job-form-grid">
-            <label class="job-field job-field-full" for="newJobTitle">Job title <em>Required</em>
-              <input id="newJobTitle" placeholder="e.g. UI/UX Design Intern" required>
-            </label>
-            <label class="job-field" for="newJobCompany">Company name <em>Required</em>
-              <input id="newJobCompany" placeholder="Your company name" required>
-            </label>
-            <label class="job-field" for="newJobCategory">Category
-              <select id="newJobCategory"><option>Technology</option><option>Business</option><option>Design</option><option>Marketing</option></select>
-            </label>
-          </div>
-        </section>
-
-        <section class="job-form-section">
-          <div class="job-form-section-title"><span>02</span><div><strong>Work arrangement</strong><small>Help applicants understand the role conditions.</small></div></div>
-          <div class="job-form-grid">
-            <label class="job-field" for="newJobType">Work type
-              <select id="newJobType"><option>On-site</option><option>Hybrid</option><option>Remote</option></select>
-            </label>
-            <label class="job-field" for="newJobLocation">Location <em>Required</em>
-              <input id="newJobLocation" placeholder="e.g. Jakarta" required>
-            </label>
-            <label class="job-field" for="newJobSalary">Compensation
-              <input id="newJobSalary" placeholder="e.g. Rp2.000.000 / month or Unpaid">
-            </label>
-            <label class="job-field" for="newJobDeadline">Application deadline <em>Required</em>
-              <input id="newJobDeadline" type="date" required>
-            </label>
-          </div>
-        </section>
-
-        <section class="job-form-section">
-          <div class="job-form-section-title"><span>03</span><div><strong>Role details</strong><small>Describe the work and who should apply.</small></div></div>
-          <div class="job-form-grid">
-            <label class="job-field job-field-full" for="newJobDescription">Description <em>Required</em>
-              <textarea id="newJobDescription" rows="4" placeholder="Describe the responsibilities, learning opportunities, and day-to-day work..." required></textarea>
-            </label>
-            <label class="job-field job-field-full" for="newJobRequirements">Requirements <em>Required</em>
-              <textarea id="newJobRequirements" rows="4" placeholder="List the skills, qualifications, and experience applicants should have..." required></textarea>
-            </label>
-          </div>
-        </section>
-
-        <div class="job-editor-footer">
-          <p><strong>Before publishing</strong><span>Review the details to make sure students have the information they need.</span></p>
-          <button class="btn btn-primary job-editor-submit" type="submit">${isEditing ? "Save changes" : "Publish opportunity"}<span aria-hidden="true">→</span></button>
+      <div class="job-upload-progress" id="jobUploadProgress" hidden>
+        <div class="job-progress-copy">
+          <strong id="jobProgressTitle">Sending internship...</strong>
+          <span id="jobProgressText">Please wait while we save your data.</span>
         </div>
-      </form>
+        <svg class="job-progress-wave" viewBox="0 0 500 30"
+          preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 15 Q12 3 25 15 T50 15 T75 15 T100 15 T125 15 T150 15 T175 15 T200 15 T225 15 T250 15 T275 15 T300 15 T325 15 T350 15 T375 15 T400 15 T425 15 T450 15 T475 15 T500 15"/>
+        </svg>
+      </div>
     </div>
   `);
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("addJobForm");
+  const toggle = $("jobUploadToggle");
+  const details = $("jobUploadDetails");
+  const progress = $("jobUploadProgress");
+  const cancel = $("jobUploadCancel");
+  const submit = $("jobUploadSubmit");
 
   $("newJobTitle").value = initialJob?.title || "";
   $("newJobCompany").value =
@@ -1677,8 +1736,29 @@ function addJob(initialJob = null) {
   $("newJobRequirements").value = initialJob?.requirements || "";
   $("newJobDeadline").value = initialJob?.deadline || "";
 
-  $("addJobForm")?.addEventListener("submit", async (event) => {
+  if (!isEditing) {
+    $("newJobDeadline").min = new Date().toISOString().slice(0, 10);
+  }
+
+  function setExpanded(expanded) {
+    details.hidden = !expanded;
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.classList.toggle("is-expanded", expanded);
+    $("jobUploadIcon").textContent = expanded ? "−" : "＋";
+  }
+
+  toggle.addEventListener("click", () => {
+    setExpanded(details.hidden);
+  });
+
+  cancel.addEventListener("click", () => {
+    setExpanded(false);
+  });
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (!form.reportValidity()) return;
 
     const newJob = {
       ...(isEditing ? { id: initialJob.id } : {}),
@@ -1693,13 +1773,14 @@ function addJob(initialJob = null) {
       deadline: $("newJobDeadline").value,
     };
 
-    const submitButton = $("addJobForm").querySelector(
-      'button[type="submit"]',
-    );
-
     try {
-      submitButton.disabled = true;
-      submitButton.textContent = "Submitting...";
+      submit.disabled = true;
+      submit.textContent = "Sending...";
+
+      setExpanded(false);
+      progress.hidden = false;
+      $("jobProgressTitle").textContent = "Sending internship...";
+      $("jobProgressText").textContent = "Saving your opportunity securely.";
 
       const response = await fetch("../api/jobs.php", {
         method: isEditing ? "PUT" : "POST",
@@ -1709,6 +1790,7 @@ function addJob(initialJob = null) {
         },
         body: JSON.stringify(newJob),
       });
+
       const result = await response.json();
 
       if (!response.ok || !result.success || !result.job) {
@@ -1721,24 +1803,37 @@ function addJob(initialJob = null) {
         companyId: result.job.companyId ? String(result.job.companyId) : "",
         isServerManaged: true,
       };
+
       if (isEditing) {
         jobs = jobs.map((job) => job.id === savedJob.id ? savedJob : job);
       } else {
         jobs.unshift(savedJob);
       }
-      closeModal();
 
-      if (user?.role === "company") renderCompanyDashboard();
-      else renderAdminDashboard();
+      const upload = $("jobUpload");
+      upload.classList.add("is-success");
+      $("jobProgressTitle").textContent = "Internship successfully added!";
+      $("jobProgressText").textContent = "Your opportunity has been saved.";
 
-      renderJobs();
-      toast(result.message);
+      setTimeout(() => {
+        closeModal();
+
+        if (user?.role === "company") renderCompanyDashboard();
+        else renderAdminDashboard();
+
+        renderJobs();
+        toast(result.message || "Internship successfully added!");
+      }, 1600);
+
     } catch (error) {
       console.error("Internship submission error:", error);
+
+      progress.hidden = true;
+      setExpanded(true);
+      submit.disabled = false;
+      submit.textContent = isEditing ? "Save changes →" : "Publish internship →";
+
       toast(error.message || "Unable to submit internship.");
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = isEditing ? "Save changes" : "Add opportunity";
     }
   });
 }
