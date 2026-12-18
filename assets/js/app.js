@@ -2303,6 +2303,176 @@ document.addEventListener("click", function (event) {
 });
 
 /* =========================================================
+   FILTER DROPDOWNS (visual layer over the native selects)
+========================================================= */
+
+function enhanceFilterSelect(select) {
+  if (!select || select.dataset.enhanced === "true") return;
+  select.dataset.enhanced = "true";
+
+  const wrap = document.createElement("div");
+  wrap.className = "filter-select";
+  wrap.setAttribute("data-filter-select", "");
+  select.parentNode.insertBefore(wrap, select);
+  wrap.appendChild(select);
+
+  // The native select stays in the page as the source of truth,
+  // so search and filter logic keeps working unchanged.
+  select.classList.add("select-native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "filter-trigger";
+  trigger.setAttribute("data-filter-trigger", "");
+  trigger.setAttribute("aria-haspopup", "listbox");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute(
+    "aria-label",
+    select.getAttribute("aria-label") || "Filter",
+  );
+  trigger.innerHTML = `
+    <span class="filter-current"></span>
+    <svg class="filter-chevron" viewBox="0 0 24 24" width="16" height="16"
+      fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  `;
+
+  const menu = document.createElement("div");
+  menu.className = "filter-menu";
+  menu.setAttribute("role", "listbox");
+  menu.hidden = true;
+
+  wrap.append(trigger, menu);
+
+  function sync() {
+    const current = select.value;
+    const selected = select.options[select.selectedIndex];
+
+    trigger.querySelector(".filter-current").textContent = selected
+      ? selected.text
+      : "";
+    wrap.classList.toggle("has-value", current !== "all");
+
+    menu.innerHTML = Array.from(select.options)
+      .map((option) => {
+        const isCurrent = option.value === current;
+        return `
+          <button type="button" role="option"
+            class="filter-option ${isCurrent ? "is-current" : ""}"
+            aria-selected="${isCurrent}"
+            data-filter-option data-value="${escapeHTML(option.value)}">
+            ${escapeHTML(option.text)}
+            ${
+              isCurrent
+                ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>`
+                : ""
+            }
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  wrap.syncFilter = sync;
+  sync();
+}
+
+function closeFilterMenus() {
+  document.querySelectorAll("[data-filter-select].is-open").forEach((wrap) => {
+    wrap.classList.remove("is-open", "opens-up");
+    const menu = wrap.querySelector(".filter-menu");
+    if (menu) menu.hidden = true;
+    wrap
+      .querySelector("[data-filter-trigger]")
+      ?.setAttribute("aria-expanded", "false");
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const target =
+    event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!target) return;
+
+  const option = target.closest("[data-filter-option]");
+  if (option) {
+    const wrap = option.closest("[data-filter-select]");
+    const select = wrap.querySelector("select");
+    const trigger = wrap.querySelector("[data-filter-trigger]");
+
+    select.value = option.dataset.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    wrap.syncFilter?.();
+    closeFilterMenus();
+    trigger?.focus();
+    return;
+  }
+
+  const trigger = target.closest("[data-filter-trigger]");
+  if (trigger) {
+    const wrap = trigger.closest("[data-filter-select]");
+    const wasOpen = wrap.classList.contains("is-open");
+    closeFilterMenus();
+
+    if (!wasOpen) {
+      const menu = wrap.querySelector(".filter-menu");
+      menu.hidden = false;
+      wrap.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+
+      if (menu.getBoundingClientRect().bottom > window.innerHeight - 12) {
+        wrap.classList.add("opens-up");
+      }
+    }
+    return;
+  }
+
+  if (!target.closest("[data-filter-select]")) closeFilterMenus();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    const open = document.querySelector("[data-filter-select].is-open");
+    closeFilterMenus();
+    open?.querySelector("[data-filter-trigger]")?.focus();
+    return;
+  }
+
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+  const wrap =
+    event.target instanceof Element
+      ? event.target.closest("[data-filter-select]")
+      : null;
+  if (!wrap) return;
+
+  event.preventDefault();
+
+  if (!wrap.classList.contains("is-open")) {
+    wrap.querySelector("[data-filter-trigger]").click();
+  }
+
+  const items = Array.from(wrap.querySelectorAll("[data-filter-option]"));
+  if (!items.length) return;
+
+  const index = items.indexOf(document.activeElement);
+  let next;
+
+  if (event.key === "ArrowDown") {
+    next = index < 0 ? 0 : (index + 1) % items.length;
+  } else {
+    next = index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length;
+  }
+
+  items[next].focus();
+});
+
+document.querySelectorAll(".filter-row select").forEach(enhanceFilterSelect);
+
+/* =========================================================
    16. SEARCH AND FILTER
 ========================================================= */
 
