@@ -520,7 +520,16 @@ function renderJobs() {
 ========================================================= */
 
 function openJobDetail(jobId) {
-  const job = jobs.find((item) => item.id === jobId);
+  const selectedJobId = String(jobId);
+
+  sessionStorage.setItem(
+    "interntrack_selected_job",
+    selectedJobId
+  );
+
+  const job = jobs.find(
+    (item) => String(item.id) === selectedJobId
+  );
 
   if (!job) {
     toast("Internship opportunity not found.");
@@ -573,7 +582,9 @@ function openJobDetail(jobId) {
     </div>
   `;
 
-  window.location.hash = "detail";
+  if (window.location.hash !== "#detail") {
+    window.location.hash = "detail";
+  }
 }
 
 /* =========================================================
