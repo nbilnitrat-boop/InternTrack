@@ -4230,3 +4230,17 @@ main {
 #page-apply textarea {
   width: 100%;
 }
+
+/* =========================================================
+   FALLBACK — feature card text stays visible if reveal JS
+   does not run. PASTE THIS AT THE VERY BOTTOM OF style.css
+========================================================= */
+
+#page-home .feature-card:not(.it-reveal) .feature-number,
+#page-home .feature-card:not(.it-reveal) .feature-icon,
+#page-home .feature-card:not(.it-reveal) h3,
+#page-home .feature-card:not(.it-reveal) p,
+#page-home .feature-card:not(.it-reveal) .inline-link {
+  opacity: 1;
+  transform: none;
+}
