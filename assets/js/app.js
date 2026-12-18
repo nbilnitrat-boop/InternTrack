@@ -2342,6 +2342,9 @@ function initializeApp() {
   updateNavigation();
   handleRoute();
   renderJobs();
+     const savedJobId = sessionStorage.getItem("interntrack_selected_job");
+  if (window.location.hash === "#detail" && savedJobId) openJobDetail(savedJobId);
+   
   handleNavbarScroll();
 
   console.log("InternTrack application initialized.");
