@@ -771,6 +771,7 @@ async function loadJobsFromServer(page) {
 
   try {
     const headers = {};
+
     if (user) {
       headers.Authorization = `Bearer ${await getFirebaseIdToken()}`;
     }
@@ -797,12 +798,25 @@ async function loadJobsFromServer(page) {
       ownerEmail: job.ownerEmail || "",
       isServerManaged: true,
     }));
+
     jobs = serverJobs;
 
     if (window.location.hash.replace("#", "") !== page) return;
+
     if (page === "opportunities") renderJobs();
     if (page === "company") renderCompanyDashboard();
     if (page === "admin") renderAdminDashboard(false);
+
+    if (page === "detail") {
+      const selectedJobId = sessionStorage.getItem(
+        "interntrack_selected_job"
+      );
+
+      if (selectedJobId) {
+        openJobDetail(selectedJobId);
+      }
+    }
+
   } catch (error) {
     if (
       (user?.uid || "") !== requestedByUid ||
@@ -810,6 +824,18 @@ async function loadJobsFromServer(page) {
     ) {
       return;
     }
+
+    console.error("Internship loading error:", error);
+
+    jobs = [];
+
+    if (page === "opportunities") renderJobs();
+    if (page === "company") renderCompanyDashboard();
+    if (page === "admin") renderAdminDashboard(false);
+
+    toast(error.message || "Unable to load internships from the server.");
+  }
+}
 
     console.error("Internship loading error:", error);
     jobs = [];
