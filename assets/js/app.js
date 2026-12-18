@@ -1225,50 +1225,156 @@ async function loadCompanyVerificationsFromServer() {
   }
 }
 
+/* ---------- Admin review cards (company verification & internship approval) ---------- */
+
+function reviewMetaItem(label, value, fallback = "Not provided") {
+  const text = String(value ?? "").trim();
+  return `
+    <div class="review-meta-item">
+      <span>${escapeHTML(label)}</span>
+      <strong>${escapeHTML(text || fallback)}</strong>
+    </div>
+  `;
+}
+
+function reviewWebsiteItem(label, value) {
+  const text = String(value ?? "").trim();
+  const safeLink = /^https?:\/\//i.test(text);
+  return `
+    <div class="review-meta-item">
+      <span>${escapeHTML(label)}</span>
+      <strong>${
+        text && safeLink
+          ? `<a href="${escapeHTML(text)}" target="_blank" rel="noopener noreferrer">${escapeHTML(text.replace(/^https?:\/\//i, "").replace(/\/$/, ""))}</a>`
+          : escapeHTML(text || "Not provided")
+      }</strong>
+    </div>
+  `;
+}
+
+function renderCompanyReviewCard(company) {
+  const id = escapeHTML(company.id);
+  const noteId = `companyNote-${id}`;
+
+  return `
+    <article class="review-card">
+      <div class="review-head">
+        <span class="review-avatar">${escapeHTML(getInitials(company.companyName))}</span>
+        <div class="review-title">
+          <h3>${escapeHTML(company.companyName)}</h3>
+          <p>${escapeHTML(company.accountEmail)}</p>
+        </div>
+        <span class="review-badge">Pending review</span>
+      </div>
+
+      <div class="review-meta">
+        ${reviewMetaItem("Industry", company.industry)}
+        ${reviewMetaItem("Phone", company.phone)}
+        ${reviewWebsiteItem("Website", company.website)}
+      </div>
+
+      <div class="review-desc">
+        <span>Address</span>
+        <p>${escapeHTML(company.address || "Not provided")}</p>
+      </div>
+
+      <div class="review-desc">
+        <span>About the company</span>
+        <p>${escapeHTML(company.description || "No description provided.")}</p>
+      </div>
+
+      <div class="review-note">
+        <label for="${noteId}">Verification note <em>Optional</em></label>
+        <textarea id="${noteId}" data-company-note="${id}" rows="3"
+          placeholder="Add a short note for the company, e.g. reason for approval or rejection...">${escapeHTML(company.verification_note || "")}</textarea>
+      </div>
+
+      <div class="review-actions">
+        <button type="button" class="review-btn review-btn-ghost"
+          data-action="company-reject" data-id="${id}">Reject</button>
+        <button type="button" class="review-btn review-btn-primary"
+          data-action="company-approve" data-id="${id}">Approve company</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderJobReviewCard(job) {
+  const id = escapeHTML(job.id);
+
+  return `
+    <article class="review-card">
+      <div class="review-head">
+        <span class="review-avatar">${escapeHTML(getInitials(job.company))}</span>
+        <div class="review-title">
+          <h3>${escapeHTML(job.title)}</h3>
+          <p>${escapeHTML(job.company)}</p>
+        </div>
+        <span class="review-badge">Pending review</span>
+      </div>
+
+      <div class="review-meta">
+        ${reviewMetaItem("Category", job.category)}
+        ${reviewMetaItem("Work type", job.type)}
+        ${reviewMetaItem("Location", job.location)}
+        ${reviewMetaItem("Compensation", job.salary, "Not specified")}
+        ${reviewMetaItem("Deadline", job.deadline ? formatDate(job.deadline) : "", "Not specified")}
+        ${reviewMetaItem("Submitted by", job.ownerEmail, "Company")}
+      </div>
+
+      <div class="review-desc">
+        <span>Job description</span>
+        <p>${escapeHTML(job.description || "No description provided.")}</p>
+      </div>
+
+      <div class="review-desc">
+        <span>Requirements</span>
+        <p>${escapeHTML(job.requirements || "No requirements provided.")}</p>
+      </div>
+
+      <div class="review-actions">
+        <button type="button" class="review-btn review-btn-ghost"
+          data-action="job-reject" data-id="${id}">Reject</button>
+        <button type="button" class="review-btn review-btn-primary"
+          data-action="job-approve" data-id="${id}">Approve internship</button>
+      </div>
+    </article>
+  `;
+}
+
 function renderAdminModeration() {
   const host = $("adminModeration");
   if (!host) return;
   const pendingCompanies = companyVerifications.filter((v) => v.status === "pending");
   const pendingJobs = jobs.filter((j) => j.approvalStatus === "pending");
+
   host.innerHTML = `
     <div class="dashboard-section">
-      <div class="section-heading-row"><div><span class="eyebrow">VERIFICATION</span><h2>Company verification requests (${pendingCompanies.length})</h2></div></div>
-      ${pendingCompanies.length ? pendingCompanies.map((company) => `
-        <div class="admin-item">
-          <div class="admin-item-info">
-            <strong>${escapeHTML(company.companyName)}</strong>
-            <small>${escapeHTML(company.accountEmail)} · ${escapeHTML(company.industry)}</small>
-            <small>Phone: ${escapeHTML(company.phone || "Not provided")}</small>
-            <small>Website: ${escapeHTML(company.website || "Not provided")}</small>
-            <small>${escapeHTML(company.address || "")}</small>
-            <small>${escapeHTML(company.description || "")}</small>
-            <label>Optional verification note
-              <textarea data-company-note="${escapeHTML(company.id)}" rows="2">${escapeHTML(company.verification_note || "")}</textarea>
-            </label>
-          </div>
-          <div class="admin-item-actions">
-            <button class="btn btn-primary" data-action="company-approve" data-id="${escapeHTML(company.id)}">Approve</button>
-            <button class="btn btn-light" data-action="company-reject" data-id="${escapeHTML(company.id)}">Reject</button>
-          </div>
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">VERIFICATION</span>
+          <h2>Company verification requests (${pendingCompanies.length})</h2>
         </div>
-      `).join("") : '<p class="muted">No pending company verification.</p>'}
+      </div>
+      ${
+        pendingCompanies.length
+          ? pendingCompanies.map(renderCompanyReviewCard).join("")
+          : '<div class="review-empty">No pending company verification.</div>'
+      }
     </div>
+
     <div class="dashboard-section">
-      <div class="section-heading-row"><div><span class="eyebrow">INTERNSHIP REVIEW</span><h2>Internship approval requests (${pendingJobs.length})</h2></div></div>
-      ${pendingJobs.length ? pendingJobs.map((job) => `
-        <div class="admin-item">
-          <div class="admin-item-info">
-            <strong>${escapeHTML(job.title)}</strong>
-            <small>${escapeHTML(job.company)} · ${escapeHTML(job.location)}</small>
-            <small>${escapeHTML(job.description)}</small>
-            <small>Submitted by: ${escapeHTML(job.ownerEmail || "Company")}</small>
-          </div>
-          <div class="admin-item-actions">
-            <button class="btn btn-primary" data-action="job-approve" data-id="${escapeHTML(job.id)}">Approve</button>
-            <button class="btn btn-light" data-action="job-reject" data-id="${escapeHTML(job.id)}">Reject</button>
-          </div>
+      <div class="section-heading-row">
+        <div>
+          <span class="eyebrow">INTERNSHIP REVIEW</span>
+          <h2>Internship approval requests (${pendingJobs.length})</h2>
         </div>
-      `).join("") : '<p class="muted">No internship awaiting approval.</p>'}
+      </div>
+      ${
+        pendingJobs.length
+          ? pendingJobs.map(renderJobReviewCard).join("")
+          : '<div class="review-empty">No internship awaiting approval.</div>'
+      }
     </div>
   `;
 }
