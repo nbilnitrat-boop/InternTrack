@@ -4565,3 +4565,249 @@ main {
     display: none;
   }
 }
+
+/* =========================================================
+   APPLICANT CARD + STATUS DROPDOWN
+========================================================= */
+
+.applicant-card {
+  align-items: flex-start;
+}
+
+.applicant-card .admin-item-info strong {
+  color: #1f3328;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.applicant-card .admin-item-info small {
+  margin-top: 4px;
+  color: #8a968c;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.applicant-card .admin-item-info small b {
+  color: #5f7363;
+  font-weight: 600;
+}
+
+.applicant-note {
+  margin: 10px 0 0;
+  color: #6b7a6e;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.applicant-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.applicant-links:empty {
+  display: none;
+}
+
+.applicant-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #e2e7dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #1d4937;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.applicant-link:hover {
+  border-color: #c9d6c3;
+  background: #f5f8f2;
+}
+
+.applicant-actions {
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.admin-item .applicant-actions .applicant-message-btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid #e2e7dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+  color: #1d4937;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.admin-item .applicant-actions .applicant-message-btn:hover {
+  border-color: #c9d6c3;
+  background: #f5f8f2;
+  transform: none;
+}
+
+/* Status dropdown */
+
+.status-select {
+  position: relative;
+}
+
+.status-caption {
+  display: block;
+  margin-bottom: 6px;
+  color: #9aa59c;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.status-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 180px;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e2e7dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #25382d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.status-trigger:hover {
+  border-color: #c9d6c3;
+}
+
+.status-select.is-open .status-trigger {
+  border-color: #1d4937;
+  box-shadow: 0 0 0 3px rgba(29, 73, 55, .08);
+}
+
+.status-chevron {
+  margin-left: auto;
+  color: #8a968c;
+  transition: transform .2s ease;
+}
+
+.status-select.is-open .status-chevron {
+  transform: rotate(180deg);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #9aa59c;
+}
+
+.status-dot.is-submitted { background: #6f8fb0; }
+.status-dot.is-under_review { background: #d4a73c; }
+.status-dot.is-accepted { background: #4c9a63; }
+.status-dot.is-rejected { background: #c9685c; }
+
+.status-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: 260px;
+  padding: 6px;
+  border: 1px solid #e2e7dd;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(20, 40, 30, .10);
+  animation: statusMenuIn .16s ease both;
+}
+
+.status-menu[hidden] {
+  display: none;
+}
+
+.status-select.opens-up .status-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.status-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #25382d;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.status-option:hover,
+.status-option:focus-visible {
+  background: #f3f6ef;
+  outline: none;
+}
+
+.status-option.is-current {
+  background: #f1f5ed;
+}
+
+.status-option-copy small {
+  display: block;
+  margin-top: 1px;
+  color: #8a968c;
+  font-size: 11.5px;
+}
+
+.status-check {
+  margin-left: auto;
+  color: #1d4937;
+}
+
+@keyframes statusMenuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .applicant-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .applicant-actions .status-select {
+    flex: 1 1 180px;
+  }
+
+  .status-menu {
+    right: auto;
+    left: 0;
+    width: min(260px, calc(100vw - 64px));
+  }
+}
