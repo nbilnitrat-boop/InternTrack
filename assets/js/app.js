@@ -1542,6 +1542,24 @@ async function downloadApplicationCv(applicationId) {
   }
 }
 
+function messageTimeLabel(value) {
+  if (!value) return "";
+  const date = new Date(String(value).replace(" ", "T"));
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString("en-US", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getInitials(name) {
+  const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+  const letters = parts.slice(0, 2).map((part) => part[0]);
+  return (letters.join("") || "?").toUpperCase();
+}
+
 async function openApplicationMessages(applicationId) {
   if (!user) {
     toast("Please log in to view application messages.");
@@ -1551,20 +1569,53 @@ async function openApplicationMessages(applicationId) {
   const application = applications.find(
     (item) => String(item.id) === String(applicationId),
   );
+  const contextName =
+    application?.studentName || application?.jobTitle || "Application";
+  const contextSub =
+    application?.studentName && application?.jobTitle
+      ? application.jobTitle
+      : application?.companyName || "";
+
   showModal(`
-    <h2>Application messages</h2>
-    <p class="muted">${escapeHTML(application?.studentName || application?.jobTitle || "Application")}</p>
-    <div id="applicationMessageList" class="application-list"><p>Loading messages...</p></div>
-    <form id="applicationMessageForm" class="form">
-      <label>
-        Message
-        <textarea id="applicationMessageText" rows="4" maxlength="5000" required></textarea>
-      </label>
-      <button class="btn btn-dark" type="submit">Send message</button>
-    </form>
+    <div class="msg-panel">
+      <header class="msg-header">
+        <span class="msg-avatar">${escapeHTML(getInitials(contextName))}</span>
+        <div class="msg-header-copy">
+          <span class="msg-kicker">APPLICATION MESSAGES</span>
+          <h2>${escapeHTML(contextName)}</h2>
+          ${contextSub ? `<p>${escapeHTML(contextSub)}</p>` : ""}
+        </div>
+      </header>
+
+      <div class="msg-thread" id="applicationMessageList" aria-live="polite">
+        <p class="msg-state">Loading messages...</p>
+      </div>
+
+      <form class="msg-composer" id="applicationMessageForm">
+        <textarea id="applicationMessageText" rows="1" maxlength="5000"
+          placeholder="Write a message..." aria-label="Message" required></textarea>
+        <button type="submit" class="msg-send" aria-label="Send message">
+          <span>→</span>
+        </button>
+      </form>
+    </div>
   `);
 
   const list = $("applicationMessageList");
+  const input = $("applicationMessageText");
+
+  // Textarea grows with the text, Enter sends, Shift+Enter makes a new line.
+  input?.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  });
+  input?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      $("applicationMessageForm")?.requestSubmit();
+    }
+  });
+
   try {
     const response = await fetch(
       `../api/application-messages.php?application_id=${encodeURIComponent(applicationId)}`,
@@ -1581,26 +1632,53 @@ async function openApplicationMessages(applicationId) {
 
     if (list) {
       list.innerHTML = result.messages.length
-        ? result.messages.map((message) => `
-          <div class="table-row">
-            <div>
-              <strong>${escapeHTML(message.senderName)}</strong>
-              <small>${formatDate(String(message.createdAt || "").slice(0, 10))}</small>
-              <p>${escapeHTML(message.message)}</p>
-            </div>
+        ? result.messages
+            .map((message) => {
+              const mine =
+                message.isMine === true ||
+                (message.senderUid && message.senderUid === user.uid) ||
+                (message.senderEmail && message.senderEmail === user.email) ||
+                String(message.senderName || "").trim() ===
+                  String(user.name || "").trim();
+
+              return `
+                <div class="msg-row ${mine ? "is-mine" : ""}">
+                  ${mine ? "" : `<span class="msg-mini-avatar">${escapeHTML(getInitials(message.senderName))}</span>`}
+                  <div class="msg-bubble-wrap">
+                    <span class="msg-meta">
+                      <b>${escapeHTML(mine ? "You" : message.senderName)}</b>
+                      · ${escapeHTML(messageTimeLabel(message.createdAt))}
+                    </span>
+                    <p class="msg-bubble">${escapeHTML(message.message)}</p>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `
+          <div class="msg-empty">
+            <span class="msg-empty-icon">✳</span>
+            <strong>No messages yet</strong>
+            <p>Start the conversation about this application.</p>
           </div>
-        `).join("")
-        : '<p class="muted">No messages yet.</p>';
+        `;
+      list.scrollTop = list.scrollHeight;
     }
   } catch (error) {
     console.error("Application messages loading error:", error);
-    if (list) list.innerHTML = `<p class="muted">${escapeHTML(error.message || "Unable to load messages.")}</p>`;
+    if (list) {
+      list.innerHTML = `<p class="msg-state">${escapeHTML(error.message || "Unable to load messages.")}</p>`;
+    }
   }
+
+  input?.focus();
 
   $("applicationMessageForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const submit = $("applicationMessageForm").querySelector('button[type="submit"]');
     const message = $("applicationMessageText").value.trim();
+    if (!message) return;
+
     try {
       submit.disabled = true;
       const response = await fetch("../api/application-messages.php", {
