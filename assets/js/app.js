@@ -172,19 +172,19 @@ function go(page) {
   if (page === "profile") renderProfile();
   if (page === "admin") renderAdminDashboard();
   if (page === "company") renderCompanyDashboard();
+
   if (["opportunities", "company", "admin"].includes(page)) {
     void loadJobsFromServer(page);
   }
+
+  if (page === "detail" && jobs.length === 0) {
+    void loadJobsFromServer("detail");
+  }
+
   if (["student", "my-applications", "company", "admin"].includes(page)) {
     void loadApplicationsFromServer(page);
   }
 
-  window.scrollTo({ top: 0, behavior: "instant" });
-
-  requestAnimationFrame(() => {
-    initializeHomeScrollReveal(page);
-  });
-}
 
 function updateNavigation() {
   const loggedIn = Boolean(user);
