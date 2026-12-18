@@ -1542,15 +1542,44 @@ async function downloadApplicationCv(applicationId) {
   }
 }
 
-function messageTimeLabel(value) {
+function messageClockLabel(value) {
   if (!value) return "";
   const date = new Date(String(value).replace(" ", "T"));
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleString("en-US", {
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function messageDayKey(value) {
+  const date = new Date(String(value || "").replace(" ", "T"));
+  if (Number.isNaN(date.getTime())) return "unknown";
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function messageDayLabel(value) {
+  const date = new Date(String(value || "").replace(" ", "T"));
+  if (Number.isNaN(date.getTime())) return "";
+
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  if (messageDayKey(value) === messageDayKey(today.toISOString())) {
+    return "Today";
+  }
+  if (
+    date.getFullYear() === yesterday.getFullYear() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getDate() === yesterday.getDate()
+  ) {
+    return "Yesterday";
+  }
+  return date.toLocaleDateString("en-US", {
     day: "numeric",
     month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
+    year: "numeric",
   });
 }
 
@@ -1558,6 +1587,66 @@ function getInitials(name) {
   const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
   const letters = parts.slice(0, 2).map((part) => part[0]);
   return (letters.join("") || "?").toUpperCase();
+}
+
+function isOwnMessage(message) {
+  return (
+    message.isMine === true ||
+    Boolean(message.senderUid && message.senderUid === user.uid) ||
+    Boolean(message.senderEmail && message.senderEmail === user.email) ||
+    String(message.senderName || "").trim() === String(user.name || "").trim()
+  );
+}
+
+function renderMessageThread(messages) {
+  if (!messages.length) {
+    return `
+      <div class="msg-empty">
+        <span class="msg-empty-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+            stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="m4 7 8 6 8-6"/>
+          </svg>
+        </span>
+        <strong>No messages yet</strong>
+        <p>Send the first message to start the conversation.</p>
+      </div>
+    `;
+  }
+
+  let html = "";
+  let previous = null;
+
+  messages.forEach((message) => {
+    const mine = isOwnMessage(message);
+    const dayKey = messageDayKey(message.createdAt);
+    const newDay = !previous || messageDayKey(previous.createdAt) !== dayKey;
+    const newGroup =
+      newDay ||
+      isOwnMessage(previous) !== mine ||
+      String(previous.senderName) !== String(message.senderName);
+
+    if (newDay) {
+      html += `<div class="msg-day"><span>${escapeHTML(messageDayLabel(message.createdAt))}</span></div>`;
+    }
+
+    html += `
+      <div class="msg-item ${mine ? "is-mine" : "is-theirs"} ${newGroup ? "is-first" : ""}">
+        ${
+          newGroup
+            ? `<span class="msg-meta"><b>${escapeHTML(mine ? "You" : message.senderName)}</b>${escapeHTML(messageClockLabel(message.createdAt))}</span>`
+            : ""
+        }
+        <p class="msg-bubble" title="${escapeHTML(messageClockLabel(message.createdAt))}">${escapeHTML(message.message)}</p>
+      </div>
+    `;
+
+    previous = message;
+  });
+
+  return html;
 }
 
 async function openApplicationMessages(applicationId) {
@@ -1575,15 +1664,22 @@ async function openApplicationMessages(applicationId) {
     application?.studentName && application?.jobTitle
       ? application.jobTitle
       : application?.companyName || "";
+  const statusKey = application?.status || "";
 
   showModal(`
     <div class="msg-panel">
       <header class="msg-header">
         <span class="msg-avatar">${escapeHTML(getInitials(contextName))}</span>
         <div class="msg-header-copy">
-          <span class="msg-kicker">APPLICATION MESSAGES</span>
           <h2>${escapeHTML(contextName)}</h2>
-          ${contextSub ? `<p>${escapeHTML(contextSub)}</p>` : ""}
+          <p>
+            ${contextSub ? `<span>${escapeHTML(contextSub)}</span>` : ""}
+            ${
+              statusKey
+                ? `<span class="msg-status is-${escapeHTML(statusKey)}">${escapeHTML(formatApplicationStatus(statusKey))}</span>`
+                : ""
+            }
+          </p>
         </div>
       </header>
 
@@ -1592,11 +1688,18 @@ async function openApplicationMessages(applicationId) {
       </div>
 
       <form class="msg-composer" id="applicationMessageForm">
-        <textarea id="applicationMessageText" rows="1" maxlength="5000"
-          placeholder="Write a message..." aria-label="Message" required></textarea>
-        <button type="submit" class="msg-send" aria-label="Send message">
-          <span>→</span>
-        </button>
+        <div class="msg-field">
+          <textarea id="applicationMessageText" rows="1" maxlength="5000"
+            placeholder="Write a message..." aria-label="Message" required></textarea>
+          <button type="submit" class="msg-send" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+        <span class="msg-hint">Enter to send · Shift + Enter for a new line</span>
       </form>
     </div>
   `);
@@ -1604,7 +1707,6 @@ async function openApplicationMessages(applicationId) {
   const list = $("applicationMessageList");
   const input = $("applicationMessageText");
 
-  // Textarea grows with the text, Enter sends, Shift+Enter makes a new line.
   input?.addEventListener("input", () => {
     input.style.height = "auto";
     input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
@@ -1631,37 +1733,7 @@ async function openApplicationMessages(applicationId) {
     }
 
     if (list) {
-      list.innerHTML = result.messages.length
-        ? result.messages
-            .map((message) => {
-              const mine =
-                message.isMine === true ||
-                (message.senderUid && message.senderUid === user.uid) ||
-                (message.senderEmail && message.senderEmail === user.email) ||
-                String(message.senderName || "").trim() ===
-                  String(user.name || "").trim();
-
-              return `
-                <div class="msg-row ${mine ? "is-mine" : ""}">
-                  ${mine ? "" : `<span class="msg-mini-avatar">${escapeHTML(getInitials(message.senderName))}</span>`}
-                  <div class="msg-bubble-wrap">
-                    <span class="msg-meta">
-                      <b>${escapeHTML(mine ? "You" : message.senderName)}</b>
-                      · ${escapeHTML(messageTimeLabel(message.createdAt))}
-                    </span>
-                    <p class="msg-bubble">${escapeHTML(message.message)}</p>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        : `
-          <div class="msg-empty">
-            <span class="msg-empty-icon">✳</span>
-            <strong>No messages yet</strong>
-            <p>Start the conversation about this application.</p>
-          </div>
-        `;
+      list.innerHTML = renderMessageThread(result.messages);
       list.scrollTop = list.scrollHeight;
     }
   } catch (error) {
@@ -1703,7 +1775,6 @@ async function openApplicationMessages(applicationId) {
     }
   });
 }
-
 
 function addJob(initialJob = null) {
   if (!["admin", "company"].includes(user?.role)) return;
