@@ -4811,3 +4811,153 @@ main {
     width: min(260px, calc(100vw - 64px));
   }
 }
+
+/* =========================================================
+   OPPORTUNITIES — FILTER DROPDOWNS
+========================================================= */
+
+#page-opportunities .filter-row {
+  position: relative;
+  z-index: 20;
+}
+
+.filter-select {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.filter-select .select-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filter-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 170px;
+  height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: #667466;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.filter-trigger:hover {
+  border-color: #c9d6c3;
+}
+
+.filter-current {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chevron {
+  flex: 0 0 auto;
+  color: #8a968c;
+  transition: transform .2s ease;
+}
+
+.filter-select.has-value .filter-trigger {
+  border-color: #b9cdb0;
+  background: #f6f9f3;
+  color: #1d4937;
+}
+
+.filter-select.is-open .filter-trigger {
+  border-color: #1d4937;
+  box-shadow: 0 0 0 3px rgba(29, 73, 55, .08);
+  color: #25382d;
+}
+
+.filter-select.is-open .filter-chevron {
+  transform: rotate(180deg);
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  min-width: 100%;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px;
+  border: 1px solid #e2e7dd;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(20, 40, 30, .10);
+  animation: statusMenuIn .16s ease both;
+}
+
+.filter-menu[hidden] {
+  display: none;
+}
+
+.filter-select.opens-up .filter-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.filter-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #25382d;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.filter-option:hover,
+.filter-option:focus-visible {
+  background: #f3f6ef;
+  outline: none;
+}
+
+.filter-option.is-current {
+  background: #f1f5ed;
+  font-weight: 600;
+}
+
+.filter-option svg {
+  margin-left: auto;
+  color: #1d4937;
+}
+
+@media (max-width: 680px) {
+  .filter-select {
+    flex: 1 1 calc(50% - 6px);
+  }
+
+  .filter-trigger {
+    min-width: 0;
+    height: 45px;
+  }
+}
