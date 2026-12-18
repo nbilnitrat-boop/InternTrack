@@ -1130,44 +1130,7 @@ function renderCompanyDashboard() {
   if (appBox)
     appBox.innerHTML = companyApplications.length
       ? companyApplications
-          .map((application) => {
-            const job = getJobById(application.jobId);
-            const title =
-              application.jobTitle || job?.title || "Internship";
-
-            return `
-              <div class="admin-item">
-                <div class="admin-item-info">
-                  <strong>${escapeHTML(application.studentName)}</strong>
-                  <small>${escapeHTML(application.studentEmail)} · ${escapeHTML(title)}</small>
-                  <small>Age: ${escapeHTML(application.age)} · Education: ${escapeHTML(application.education)}</small>
-                  <small>Phone: ${escapeHTML(application.phone)}</small>
-                  <small>Applied: ${formatDate(String(application.createdAt || "").slice(0, 10))}</small>
-                  <small>${escapeHTML(application.message)}</small>
-                  ${
-                    application.portfolio
-                      ? `<small>Portfolio: <a href="${escapeHTML(application.portfolio)}" target="_blank" rel="noopener noreferrer">Open link</a></small>`
-                      : ""
-                  }
-                  ${
-                    application.resumeName
-                      ? `<button type="button" class="btn btn-light" data-action="download-cv" data-id="${escapeHTML(application.id)}">Download CV (PDF)</button>`
-                      : ""
-                  }
-                </div>
-                <div class="admin-item-actions">
-                  <span class="status-badge ${statusClass(application.status)}">${escapeHTML(formatApplicationStatus(application.status))}</span>
-                  <label>
-                    Update status
-                    <select data-action="update-status" data-id="${escapeHTML(application.id)}" aria-label="Update application status">
-                      ${renderApplicationStatusOptions(application.status)}
-                    </select>
-                  </label>
-                  <button type="button" class="btn btn-light" data-action="messages" data-id="${escapeHTML(application.id)}">Messages</button>
-                </div>
-              </div>
-            `;
-          })
+          .map((application) => renderApplicantCard(application))
           .join("")
       : '<div class="empty-state"><h3>No applicants yet</h3><p>Applications for your approved internships will appear here.</p></div>';
 }
@@ -1385,44 +1348,7 @@ function renderAdminApplications() {
   }
 
   container.innerHTML = applications
-    .map((application) => {
-      const job = getJobById(application.jobId);
-
-      return `
-        <div class="admin-item">
-          <div class="admin-item-info">
-            <strong>${escapeHTML(application.studentName)}</strong>
-            <small>${escapeHTML(application.studentEmail)} · ${escapeHTML(application.phone)}</small>
-            <small>Age: ${escapeHTML(application.age)} · Education: ${escapeHTML(application.education)}</small>
-            <small>${escapeHTML(application.jobTitle || job?.title || "Internship")} · ${escapeHTML(application.companyName || job?.company || "")}</small>
-            <small>Submitted: ${formatDate(String(application.createdAt || "").slice(0, 10))}</small>
-            <small>${escapeHTML(application.message)}</small>
-            ${
-              application.portfolio
-                ? `<small>Portfolio: <a href="${escapeHTML(application.portfolio)}" target="_blank" rel="noopener noreferrer">Open link</a></small>`
-                : ""
-            }
-            ${
-              application.resumeName
-                ? `<button type="button" class="btn btn-light" data-action="download-cv" data-id="${escapeHTML(application.id)}">Download CV (PDF)</button>`
-                : ""
-            }
-          </div>
-
-          <div class="admin-item-actions">
-            <select
-              data-action="update-status"
-              data-id="${escapeHTML(application.id)}"
-              aria-label="Update application status"
-            >
-              ${renderApplicationStatusOptions(application.status)}
-            </select>
-
-            <button type="button" class="btn btn-light" data-action="messages" data-id="${escapeHTML(application.id)}">Messages / feedback</button>
-          </div>
-        </div>
-      `;
-    })
+    .map((application) => renderApplicantCard(application))
     .join("");
 }
 
@@ -1465,6 +1391,178 @@ function renderAdminJobs() {
 /* =========================================================
    12. ADMIN ACTIONS
 ========================================================= */
+
+const statusNotes = {
+  submitted: "Application received",
+  under_review: "Being evaluated",
+  accepted: "Offer extended",
+  rejected: "Not moving forward",
+};
+
+function renderStatusControl(application) {
+  const current = applicationStatuses.includes(application.status)
+    ? application.status
+    : "submitted";
+  const id = escapeHTML(application.id);
+
+  return `
+    <div class="status-select" data-status-select>
+      <span class="status-caption">Status</span>
+      <button type="button" class="status-trigger" data-status-trigger
+        aria-haspopup="listbox" aria-expanded="false"
+        aria-label="Change application status">
+        <span class="status-dot is-${current}"></span>
+        <span class="status-current">${escapeHTML(formatApplicationStatus(current))}</span>
+        <svg class="status-chevron" viewBox="0 0 24 24" width="16" height="16"
+          fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="status-menu" role="listbox" hidden>
+        ${applicationStatuses
+          .map(
+            (status) => `
+              <button type="button" role="option"
+                class="status-option ${status === current ? "is-current" : ""}"
+                aria-selected="${status === current}"
+                data-status-option data-id="${id}" data-status="${status}">
+                <span class="status-dot is-${status}"></span>
+                <span class="status-option-copy">
+                  ${escapeHTML(formatApplicationStatus(status))}
+                  <small>${escapeHTML(statusNotes[status] || "")}</small>
+                </span>
+                ${
+                  status === current
+                    ? `<svg class="status-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>`
+                    : ""
+                }
+              </button>
+            `,
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderApplicantCard(application) {
+  const job = getJobById(application.jobId);
+  const title = application.jobTitle || job?.title || "Internship";
+  const showCompany = user?.role === "admin";
+  const company = application.companyName || job?.company || "";
+  const applied = formatDate(String(application.createdAt || "").slice(0, 10));
+
+  return `
+    <div class="admin-item applicant-card">
+      <div class="admin-item-info">
+        <strong>${escapeHTML(application.studentName)}</strong>
+        <small>
+          ${escapeHTML(application.studentEmail)} ·
+          <b>${escapeHTML(title)}</b>${showCompany && company ? ` · ${escapeHTML(company)}` : ""}
+        </small>
+        <small>
+          Age ${escapeHTML(application.age)} ·
+          ${escapeHTML(application.education)} ·
+          ${escapeHTML(application.phone)} ·
+          Applied ${applied}
+        </small>
+        ${
+          application.message
+            ? `<p class="applicant-note">${escapeHTML(application.message)}</p>`
+            : ""
+        }
+        <div class="applicant-links">
+          ${
+            application.portfolio
+              ? `<a class="applicant-link" href="${escapeHTML(application.portfolio)}" target="_blank" rel="noopener noreferrer">Portfolio</a>`
+              : ""
+          }
+          ${
+            application.resumeName
+              ? `<button type="button" class="applicant-link" data-action="download-cv" data-id="${escapeHTML(application.id)}">Download CV</button>`
+              : ""
+          }
+        </div>
+      </div>
+
+      <div class="admin-item-actions applicant-actions">
+        ${renderStatusControl(application)}
+        <button type="button" class="btn btn-light applicant-message-btn"
+          data-action="messages" data-id="${escapeHTML(application.id)}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>
+          </svg>
+          Messages
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function closeStatusMenus() {
+  document.querySelectorAll("[data-status-select].is-open").forEach((select) => {
+    select.classList.remove("is-open", "opens-up");
+    select.querySelector(".status-menu")?.setAttribute("hidden", "");
+    select
+      .querySelector("[data-status-trigger]")
+      ?.setAttribute("aria-expanded", "false");
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const target =
+    event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!target) return;
+
+  const option = target.closest("[data-status-option]");
+  if (option) {
+    const { id, status } = option.dataset;
+    const application = applications.find(
+      (item) => String(item.id) === String(id),
+    );
+    closeStatusMenus();
+
+    if (!application || application.status === status) return;
+
+    if (
+      status === "rejected" &&
+      !window.confirm("Reject this applicant? You can change the status again later.")
+    ) {
+      return;
+    }
+
+    void updateApplicationStatus(id, status);
+    return;
+  }
+
+  const trigger = target.closest("[data-status-trigger]");
+  if (trigger) {
+    const select = trigger.closest("[data-status-select]");
+    const wasOpen = select.classList.contains("is-open");
+    closeStatusMenus();
+
+    if (!wasOpen) {
+      const menu = select.querySelector(".status-menu");
+      menu.removeAttribute("hidden");
+      select.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+
+      if (menu.getBoundingClientRect().bottom > window.innerHeight - 12) {
+        select.classList.add("opens-up");
+      }
+    }
+    return;
+  }
+
+  if (!target.closest("[data-status-select]")) closeStatusMenus();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeStatusMenus();
+});
 
 async function updateApplicationStatus(applicationId, status) {
   if (!["admin", "company"].includes(user?.role)) return;
