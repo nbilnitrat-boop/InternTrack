@@ -185,6 +185,9 @@ function go(page) {
     void loadApplicationsFromServer(page);
   }
 
+  // Start the scroll-reveal animation for the page that is now visible.
+  initializeHomeScrollReveal(page);
+}
 
 function updateNavigation() {
   const loggedIn = Boolean(user);
@@ -621,10 +624,9 @@ function openApplicationForm(jobId) {
 
   $("applyJobId").value = job.id;
 
-  $("applyJobTitle").innerHTML = `
-    <h3>${escapeHTML(job.title)}</h3>
-    <p>${escapeHTML(job.company)} · ${escapeHTML(job.location)}</p>
-  `;
+  // applyJobTitle is an <h2>, so use plain text instead of nested <h3>/<p>.
+  $("applyJobTitle").textContent =
+    `${job.title} — ${job.company} · ${job.location}`;
 
   $("applyName").value = user.name || "";
   $("applyEmail").value = user.email || "";
@@ -833,15 +835,6 @@ async function loadJobsFromServer(page) {
     if (page === "company") renderCompanyDashboard();
     if (page === "admin") renderAdminDashboard(false);
 
-    toast(error.message || "Unable to load internships from the server.");
-  }
-}
-
-    console.error("Internship loading error:", error);
-    jobs = [];
-    if (page === "opportunities") renderJobs();
-    if (page === "company") renderCompanyDashboard();
-    if (page === "admin") renderAdminDashboard(false);
     toast(error.message || "Unable to load internships from the server.");
   }
 }
@@ -2342,9 +2335,6 @@ function initializeApp() {
   updateNavigation();
   handleRoute();
   renderJobs();
-     const savedJobId = sessionStorage.getItem("interntrack_selected_job");
-  if (window.location.hash === "#detail" && savedJobId) openJobDetail(savedJobId);
-   
   handleNavbarScroll();
 
   console.log("InternTrack application initialized.");
